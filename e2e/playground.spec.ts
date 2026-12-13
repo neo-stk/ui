@@ -48,6 +48,41 @@ const FRAMES = [
 	{ brand: 'neodesk', path: '/support/devices', title: 'Devices' }
 ] as const;
 
+for (const frame of FRAMES) {
+	test(`the ${frame.brand} frame switches text and background together`, async ({ page }) => {
+		await page.goto(`/frame/${frame.brand}${frame.path}`);
+		await expect(page.getByRole('heading', { level: 1, name: frame.title })).toBeVisible();
+		for (const choice of ['Dark', 'Light']) {
+			await page
+				.getByRole('button', { name: /Erika Mustermann/ })
+				.first()
+				.click();
+			const option = page.getByRole('menuitemradio', { name: choice, exact: true });
+			const colors = await option.evaluate(async (item) => {
+				const labels = ['.rail-item[aria-current]', '.nav-entry[aria-current]', '.search-trigger'];
+				const read = () =>
+					labels.map((selector) => {
+						const style = getComputedStyle(document.querySelector(selector)!);
+						return [style.color, style.backgroundColor];
+					});
+				const before = read();
+				(item as HTMLElement).click();
+				const first = read();
+				await Promise.all(
+					document
+						.getAnimations()
+						.filter((motion) => motion instanceof CSSTransition)
+						.map((motion) => motion.finished.catch(() => undefined))
+				);
+				return { before, first, final: read() };
+			});
+			await expect(page.locator('html')).toHaveAttribute('data-theme', choice.toLowerCase());
+			expect(colors.final).not.toEqual(colors.before);
+			expect(colors.first).toEqual(colors.final);
+		}
+	});
+}
+
 for (const theme of THEMES) {
 	for (const f of FRAMES) {
 		const url = `/frame/${f.brand}${f.path}${theme === 'dark' ? '?theme=dark' : ''}`;

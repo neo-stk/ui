@@ -37,12 +37,20 @@ export function modeOf(choice: ThemeChoice, consoleMode: string): string {
 /** Apply the current choice to <html> */
 export function applyTheme(): void {
 	const root = document.documentElement;
+	const previous = root.dataset.theme;
 	const mode = modeOf(theme.choice, theme.consoleMode);
 	const shown: 'light' | 'dark' = mode === 'dark' || (mode === 'system' && systemDark()) ? 'dark' : 'light';
 	root.setAttribute('data-theme-mode', mode);
 	root.setAttribute('data-theme', shown);
 	root.style.colorScheme = shown;
 	theme.shown = shown;
+	if (previous && previous !== shown) {
+		for (const motion of document.getAnimations?.() ?? []) {
+			if (!(motion instanceof CSSTransition)) continue;
+			const property = motion.transitionProperty;
+			if (property.endsWith('color') || property === 'fill' || property === 'stroke') motion.finish();
+		}
+	}
 }
 
 /** consoleMode: the console's default; own: the account's stored theme ('' or none before sign-in) */
