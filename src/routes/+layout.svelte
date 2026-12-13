@@ -8,7 +8,7 @@
 	import './playground/brands.css';
 	import '#lib/styles/base.css';
 	import '#lib/styles/a11y.css';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { initTheme, setTheme } from '#lib/state/theme.svelte.ts';
 	import { play, setupPlayground } from './playground/host.svelte.ts';
@@ -25,7 +25,8 @@
 		page.params.brand === 'neodesk' || page.params.brand === 'neopbx' ? page.params.brand : view.brand
 	);
 	$effect(() => {
-		setTheme(view.theme);
+		const requested = view.theme;
+		untrack(() => setTheme(requested));
 		play.brand = brand;
 		document.documentElement.dataset.brand = brand;
 	});
