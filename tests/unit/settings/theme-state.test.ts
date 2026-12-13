@@ -59,3 +59,25 @@ test("'system' follows the system, on the account or as the console's default", 
 	expect(theme.shown).toBe('dark');
 	expect(root.style.colorScheme).toBe('dark');
 });
+
+test('only a change of palette finishes colour transitions and leaves movement alone', async () => {
+	stubSystem(false);
+	const { initTheme, setTheme } = await load();
+	initTheme('light', none);
+	class Transition {
+		finish = vi.fn();
+		constructor(readonly transitionProperty: string) {}
+	}
+	const ink = new Transition('color');
+	const fill = new Transition('background-color');
+	const slide = new Transition('transform');
+	vi.stubGlobal('CSSTransition', Transition);
+	vi.stubGlobal('document', { documentElement: root, getAnimations: () => [ink, fill, slide] });
+	setTheme('system');
+	expect(ink.finish).not.toHaveBeenCalled();
+	expect(fill.finish).not.toHaveBeenCalled();
+	setTheme('dark');
+	expect(ink.finish).toHaveBeenCalledOnce();
+	expect(fill.finish).toHaveBeenCalledOnce();
+	expect(slide.finish).not.toHaveBeenCalled();
+});
