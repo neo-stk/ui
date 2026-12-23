@@ -90,7 +90,7 @@
 			border: 0;
 			border-radius: var(--shell-radius);
 			background: transparent;
-			color: var(--np-ink);
+			color: var(--ui-ink);
 			font: inherit;
 			font-size: 15px;
 			font-weight: 600;
@@ -119,7 +119,7 @@
 			border: 0;
 			border-radius: var(--shell-radius);
 			background: transparent;
-			color: var(--np-ink);
+			color: var(--ui-ink);
 			cursor: pointer;
 		}
 	}

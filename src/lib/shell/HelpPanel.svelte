@@ -75,8 +75,8 @@
 		width: var(--side-w);
 		height: calc(100vh - var(--topbar-h));
 		height: calc(100dvh - var(--topbar-h));
-		border-inline-start: 1px solid var(--np-line);
-		background: var(--np-raised);
+		border-inline-start: 1px solid var(--ui-line);
+		background: var(--ui-raised);
 	}
 	.help-head {
 		display: flex;
@@ -86,10 +86,10 @@
 		gap: var(--space-2);
 		min-height: var(--topbar-h);
 		padding-inline: var(--space-4) var(--space-2);
-		border-bottom: 1px solid var(--np-line);
+		border-bottom: 1px solid var(--ui-line);
 	}
 	.help-title {
-		font-family: var(--np-font-display);
+		font-family: var(--ui-font-display);
 		font-size: 20px;
 		font-weight: 500;
 		line-height: 26px;

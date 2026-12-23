@@ -110,7 +110,7 @@
 	.scrim {
 		position: fixed;
 		inset: 0;
-		background: var(--np-scrim);
+		background: var(--ui-scrim);
 	}
 	.sheet-bottom {
 		position: fixed;
@@ -122,8 +122,8 @@
 		padding-bottom: env(safe-area-inset-bottom, 0px);
 		border-top: 1px solid var(--float-line);
 		border-radius: var(--sheet-top-radius) var(--sheet-top-radius) 0 0;
-		background: var(--np-raised);
-		color: var(--np-ink);
+		background: var(--ui-raised);
+		color: var(--ui-ink);
 	}
 	.sheet-grabber {
 		flex: none;
@@ -131,7 +131,7 @@
 		height: 4px;
 		margin: 10px auto 4px;
 		border-radius: 2px;
-		background: var(--np-line-strong);
+		background: var(--ui-line-strong);
 	}
 	.sheet-head {
 		display: flex;
@@ -139,10 +139,10 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 6px 12px 12px 20px;
-		border-bottom: 1px solid var(--np-line);
+		border-bottom: 1px solid var(--ui-line);
 	}
 	.sheet-head h2 {
-		font-family: var(--np-font-display);
+		font-family: var(--ui-font-display);
 		font-size: 18px;
 		font-weight: 500;
 		line-height: 24px;
@@ -156,7 +156,7 @@
 		border: 0;
 		border-radius: var(--shell-radius);
 		background: transparent;
-		color: var(--np-ink);
+		color: var(--ui-ink);
 		cursor: pointer;
 	}
 	.sheet-list {
@@ -176,7 +176,7 @@
 		border: 0;
 		border-radius: var(--shell-radius);
 		background: transparent;
-		color: var(--np-ink-2);
+		color: var(--ui-ink-2);
 		font: inherit;
 		font-size: 15px;
 		text-align: start;
@@ -191,6 +191,6 @@
 	.sheet-sep {
 		height: 1px;
 		margin: 6px 4px;
-		background: var(--np-line);
+		background: var(--ui-line);
 	}
 </style>

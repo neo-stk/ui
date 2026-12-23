@@ -146,7 +146,7 @@
 	.scrim {
 		position: fixed;
 		inset: 0;
-		background: var(--np-scrim);
+		background: var(--ui-scrim);
 	}
 	.nav-drawer {
 		position: fixed;
@@ -156,8 +156,8 @@
 		flex-direction: column;
 		width: min(300px, calc(100vw - 48px));
 		border-inline-end: 1px solid var(--float-line);
-		background: var(--np-raised);
-		color: var(--np-ink);
+		background: var(--ui-raised);
+		color: var(--ui-ink);
 	}
 	.drawer-head {
 		display: flex;
@@ -167,7 +167,7 @@
 		gap: 8px;
 		height: var(--topbar-h);
 		padding: 0 8px 0 18px;
-		border-bottom: 1px solid var(--np-line);
+		border-bottom: 1px solid var(--ui-line);
 	}
 	.site-name {
 		overflow: hidden;
@@ -185,7 +185,7 @@
 		border: 0;
 		border-radius: var(--shell-radius);
 		background: transparent;
-		color: var(--np-ink-2);
+		color: var(--ui-ink-2);
 		cursor: pointer;
 	}
 	.drawer-areas {
@@ -193,7 +193,7 @@
 		flex: none;
 		gap: 4px;
 		padding: 10px 10px 8px;
-		border-bottom: 1px solid var(--np-line);
+		border-bottom: 1px solid var(--ui-line);
 	}
 	.drawer-area {
 		display: flex;
@@ -205,7 +205,7 @@
 		min-height: 54px;
 		padding: 6px 2px;
 		border-radius: var(--shell-radius);
-		color: var(--np-ink-2);
+		color: var(--ui-ink-2);
 		font-size: 11px;
 		font-weight: 500;
 		text-decoration: none;
@@ -237,7 +237,7 @@
 		min-height: 40px;
 		padding: 0 10px;
 		border-radius: var(--nav-radius);
-		color: var(--np-ink-2);
+		color: var(--ui-ink-2);
 		font-size: 14px;
 		text-decoration: none;
 	}
@@ -250,23 +250,23 @@
 		color: var(--count-ink);
 		font-size: 12px;
 		font-weight: 600;
-		font-variant-numeric: var(--np-numbers);
+		font-variant-numeric: var(--ui-numbers);
 	}
 	.drawer-foot {
 		flex: none;
 		padding: 10px 18px 14px;
-		color: var(--np-ink-3);
+		color: var(--ui-ink-3);
 		font-size: 12px;
 	}
 	@media (hover: hover) {
 		.drawer-close:hover {
-			background: var(--np-hover);
-			color: var(--np-ink);
+			background: var(--ui-hover);
+			color: var(--ui-ink);
 		}
 		.drawer-area:not([aria-current='true']):hover,
 		.drawer-entry:not([aria-current='page']):hover {
 			background: var(--nav-hover-bg);
-			color: var(--np-ink);
+			color: var(--ui-ink);
 		}
 	}
 	@media (forced-colors: active) {

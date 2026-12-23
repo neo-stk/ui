@@ -51,9 +51,6 @@ export const PREF = {
 	get a11y() {
 		return `${host().storagePrefix}accessibility`;
 	},
-	get sidebarWidth() {
-		return `${host().storagePrefix}sidebar_width`;
-	},
 	get lang() {
 		return `${host().storagePrefix}lang`;
 	},
