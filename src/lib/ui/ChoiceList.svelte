@@ -134,7 +134,7 @@
 	.choice-desc {
 		grid-column: 2;
 		color: var(--text-muted);
-		font-size: var(--text-sm);
+		font-size: var(--help-size);
 	}
 	/* Selected: the filled radio or box says it; the row stays on the page.
 	   Windows contrast themes get a frame in the selection colour too, so the

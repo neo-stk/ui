@@ -84,9 +84,56 @@
 		accent-color: var(--accent);
 		cursor: pointer;
 	}
-	/* Switches render as plain checkboxes; one that can't be changed is drawn by base.css */
-	input.toggle-switch:not(:disabled) {
-		appearance: auto;
+	/* A switch (Switch.svelte): a round track with a knob at its start, filled
+	   with the knob at the end when on. The names repeat the attribute so the
+	   disabled checkbox in base.css doesn't draw over it. */
+	input.toggle-switch.toggle-switch.toggle-switch {
+		--knob: calc(var(--switch-h) - 6px);
+		appearance: none;
+		display: inline-flex;
+		align-items: center;
+		width: var(--switch-w);
+		height: var(--switch-h);
+		padding: 0 2px;
+		border: 1px solid var(--border);
+		border-radius: calc(var(--switch-h) / 2);
+		background: transparent;
+		mask: none;
+		transition:
+			background-color var(--motion),
+			border-color var(--motion);
+	}
+	input.toggle-switch::before {
+		content: '';
+		width: var(--knob);
+		height: var(--knob);
+		border-radius: 50%;
+		background: var(--text-muted);
+		transition: margin-inline-start var(--motion);
+	}
+	input.toggle-switch.toggle-switch.toggle-switch:checked {
+		border-color: var(--accent);
+		background: var(--accent);
+	}
+	input.toggle-switch:checked::before {
+		margin-inline-start: calc(100% - var(--knob));
+		background: var(--on-accent);
+	}
+	input.toggle-switch:disabled {
+		opacity: 0.5;
+	}
+	@media (forced-colors: active) {
+		input.toggle-switch.toggle-switch.toggle-switch:checked {
+			forced-color-adjust: none;
+			border-color: Highlight;
+			background: Highlight;
+		}
+		input.toggle-switch::before {
+			background: ButtonText;
+		}
+		input.toggle-switch:checked::before {
+			background: HighlightText;
+		}
 	}
 	.checkbox-row {
 		display: flex;
@@ -108,6 +155,10 @@
 	.check-field > input {
 		margin-top: 2px;
 	}
+	/* On the middle of the label's first line */
+	.check-field > input.toggle-switch {
+		margin-top: calc((var(--text-base) * var(--leading) - var(--switch-h)) / 2);
+	}
 	.check-field .check-label {
 		font-weight: var(--strong);
 	}
@@ -115,10 +166,11 @@
 	.field-effect {
 		grid-column: 2;
 		color: var(--text-muted);
-		font-size: var(--text-sm);
+		font-size: var(--help-size);
 	}
 	.form-error {
 		color: var(--danger);
+		font-size: var(--text-sm);
 	}
 	.field-effect.is-restart,
 	.field-effect.is-logout {

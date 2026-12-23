@@ -305,7 +305,7 @@
 		margin: 0;
 		max-width: var(--measure);
 		color: var(--text-muted);
-		font-size: var(--muted-size);
+		font-size: var(--help-size);
 	}
 	.setting-control {
 		display: flex;
@@ -348,7 +348,7 @@
 	}
 	/* The notes line up with the switch's label */
 	.is-switch .setting-notes {
-		padding-inline-start: calc(var(--check-size) + var(--check-gap));
+		padding-inline-start: calc(var(--switch-w) + var(--check-gap));
 	}
 	.setting-notes p {
 		margin: 0;
@@ -378,7 +378,7 @@
 	}
 	.is-switch > .setting-actions {
 		margin-inline-start: 0;
-		padding-inline-start: calc(var(--check-size) + var(--check-gap));
+		padding-inline-start: calc(var(--switch-w) + var(--check-gap));
 	}
 	.setting-changed {
 		color: var(--text);

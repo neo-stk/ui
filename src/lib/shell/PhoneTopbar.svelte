@@ -42,7 +42,7 @@
 			<RailIcon name="menu" />
 			<span class="trigger-text">{displayLabel}</span>
 			<span class="sr-only">, {t('ux35.open_menu')}</span>
-			<RailIcon name="chevDown" size={16} />
+			<RailIcon name="chevDown" size={18} />
 		</button>
 	{:else}
 		<div class="phone-menu-static">

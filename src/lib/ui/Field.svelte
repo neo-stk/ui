@@ -141,15 +141,16 @@
 	.form-hint {
 		margin: 0;
 		color: var(--text-muted);
-		font-size: var(--muted-size);
+		font-size: var(--help-size);
 	}
 	.form-error {
 		color: var(--danger);
+		font-size: var(--text-sm);
 	}
 	.field-effect {
 		margin: 0;
 		color: var(--text-muted);
-		font-size: var(--text-sm);
+		font-size: var(--help-size);
 	}
 	.field-effect.is-restart,
 	.field-effect.is-logout {

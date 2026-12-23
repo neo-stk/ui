@@ -82,7 +82,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-1);
-		padding-inline-start: calc(var(--check-size) + var(--check-gap));
+		padding-inline-start: calc(var(--switch-w) + var(--check-gap));
 	}
 	.keep-label {
 		font-weight: var(--strong);

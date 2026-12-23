@@ -91,7 +91,7 @@
 	.form-hint {
 		grid-column: 2;
 		color: var(--text-muted);
-		font-size: var(--text-sm);
+		font-size: var(--help-size);
 	}
 	@media (pointer: coarse) {
 		.check-field,
