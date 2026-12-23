@@ -96,6 +96,7 @@
 		letter-spacing: -0.015em;
 	}
 	.help-body {
+		--flush-start-gutter: var(--flush-room);
 		flex: 1;
 		min-height: 0;
 		padding: var(--space-4);

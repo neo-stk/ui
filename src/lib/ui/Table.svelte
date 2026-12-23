@@ -576,6 +576,7 @@
 	   column's text lines up with the headings above.
 	   position: relative contains the visually hidden caption. */
 	.table-scroll {
+		--flush-start-gutter: 0px;
 		position: relative;
 		overflow-x: auto;
 		min-width: 0;

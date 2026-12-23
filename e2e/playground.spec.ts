@@ -334,3 +334,40 @@ test('the sample console: a row opens its sheet, the row menu asks before deleti
 	await page.getByRole('button', { name: 'Discard' }).click();
 	await expect(page.getByText('2 unsaved changes')).toBeHidden();
 });
+
+test('the padded containers reserve the room a flush text button hangs into, the clipping ones none', async ({
+	page
+}) => {
+	// The width of the room at an element, and the padding it has to fit into
+	const room = (sel: string) =>
+		page
+			.locator(sel)
+			.first()
+			.evaluate((el) => {
+				const probe = document.createElement('div');
+				probe.style.cssText = 'position:absolute;width:var(--flush-start-gutter, 0px)';
+				el.append(probe);
+				const width = probe.getBoundingClientRect().width;
+				probe.remove();
+				return { width, padding: parseFloat(getComputedStyle(el).paddingInlineStart) };
+			});
+	for (const width of [1280, 390]) {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto('/frame/neodesk/manage/users');
+		const open = async (sel: string) => {
+			const { width: gutter, padding } = await room(sel);
+			expect(gutter, sel).toBeCloseTo(13, 1);
+			expect(padding, sel).toBeGreaterThanOrEqual(13);
+		};
+		await open('.main-content');
+		expect((await room('.table-scroll')).width).toBe(0);
+		await page.getByRole('rowheader', { name: /Lukas Meyer/ }).click();
+		await open('.sheet-body');
+		await page.getByRole('dialog').getByRole('button', { name: 'Close' }).last().click();
+		await page.getByRole('button', { name: 'Actions for Tom Albers' }).click();
+		await page.getByRole('menuitem', { name: /Remove user/ }).click();
+		await open('.modal-body');
+	}
+	await page.goto('/frame/neodesk/support/devices?focus=1');
+	expect((await room('.main-content')).width).toBe(0);
+});

@@ -193,6 +193,7 @@
 <style>
 	.sheet-layer {
 		--sheet-pad-x: var(--space-5);
+		--flush-start-gutter: var(--flush-room);
 		position: fixed;
 		inset: 0;
 		z-index: var(--layer-dialog);

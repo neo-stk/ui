@@ -328,6 +328,7 @@
 	.main-content {
 		flex: 1;
 		min-width: 0;
+		--flush-start-gutter: var(--flush-room);
 		padding: 24px 44px 48px;
 	}
 	.main-content:focus {
@@ -343,6 +344,7 @@
 		overflow: hidden;
 	}
 	.main-content.is-focus {
+		--flush-start-gutter: 0px;
 		display: flex;
 		flex-direction: column;
 		min-height: 0;

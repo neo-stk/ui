@@ -347,9 +347,9 @@ input[type='radio']:disabled:checked {
 	top: calc(var(--topbar-h) + var(--space-4));
 	max-height: calc(100vh - var(--topbar-h) - 2 * var(--space-4));
 	overflow-y: auto;
-	/* room for rows that hang their padding outside the column */
-	margin-inline: calc(-1 * var(--row-pad-x));
-	padding-inline: var(--row-pad-x);
+	/* room for rows and flush text buttons that hang outside the column */
+	margin-inline: calc(-1 * max(var(--row-pad-x), var(--flush-room)));
+	padding-inline: max(var(--row-pad-x), var(--flush-room));
 }
 
 @media (max-width: 1199px) {

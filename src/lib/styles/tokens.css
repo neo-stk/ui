@@ -95,6 +95,10 @@
 	--control-h-sm: 30px;
 	--control-pad-x: 12px; /* buttons */
 	--control-pad-x-sm: 8px; /* small buttons, and the text inset of every field */
+	/* What a text button's label is inset by. A padded container reserves it
+	   with --flush-start-gutter: var(--flush-room); one that clips at the
+	   text edge sets that back to 0px (Button's flush). */
+	--flush-room: calc(var(--control-pad-x) + 1px);
 	--control-weight: 500; /* label of every button, menu button, segment and tab */
 	--control-radius: var(--radius);
 	--control-leading: 1.25;
