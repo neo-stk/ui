@@ -1,5 +1,5 @@
 <!--
-  Desktop workspace top bar (56 px, hidden on phone widths where PhoneTopbar
+  Desktop workspace top bar (hidden on phone widths where PhoneTopbar
   renders instead): global search trigger (Ctrl+K / Cmd+K / /) on the start
   edge and Notifications on the end edge, then the product's `actions`.
   Help and Account live on the rail bottom so this strip stays calm and
@@ -81,7 +81,7 @@
 		aria-keyshortcuts="Control+K Meta+K /"
 		onclick={onsearch}
 	>
-		<RailIcon name="search" size={16} />
+		<RailIcon name="search" size={18} />
 		<span class="search-label">{tf('search.placeholder', t('search.title'))}</span>
 		<span class="search-keys" aria-hidden="true">
 			{#each kbdParts as part (part)}
@@ -148,7 +148,7 @@
 		font-size: 13px;
 		text-align: start;
 		cursor: pointer;
-		transition: background-color var(--np-motion-fill);
+		transition: background-color var(--ui-motion-fill);
 	}
 	.search-label {
 		flex: 1;
@@ -171,8 +171,8 @@
 		padding: 0 5px;
 		border: 0;
 		background: transparent;
-		color: var(--np-ink-2);
-		font-family: var(--np-font-text);
+		color: var(--ui-ink-2);
+		font-family: var(--ui-font-text);
 		font-size: 11px;
 		font-weight: 500;
 		line-height: 1;
@@ -194,12 +194,12 @@
 		border: 0;
 		border-radius: var(--shell-radius);
 		background: transparent;
-		color: var(--np-ink-2);
+		color: var(--ui-ink-2);
 		cursor: pointer;
 	}
 	.topbar-icon-btn[aria-expanded='true'] {
-		background: var(--np-pressed);
-		color: var(--np-ink);
+		background: var(--ui-pressed);
+		color: var(--ui-ink);
 	}
 	.topbar-logo {
 		display: grid;
@@ -207,7 +207,7 @@
 		place-items: center;
 		height: 40px;
 		padding-inline: 4px;
-		color: var(--np-ink);
+		color: var(--ui-ink);
 		text-decoration: none;
 	}
 	.topbar-logo img {
@@ -227,8 +227,8 @@
 			background: var(--search-hover-bg);
 		}
 		.topbar-icon-btn:hover {
-			background: var(--np-hover);
-			color: var(--np-ink);
+			background: var(--ui-hover);
+			color: var(--ui-ink);
 		}
 	}
 	@media (forced-colors: active) {

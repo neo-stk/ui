@@ -42,7 +42,7 @@
 			<RailIcon name="menu" />
 			<span class="trigger-text">{displayLabel}</span>
 			<span class="sr-only">, {t('ux35.open_menu')}</span>
-			<RailIcon name="chevDown" size={16} />
+			<RailIcon name="chevDown" size={18} />
 		</button>
 	{:else}
 		<div class="phone-menu-static">
@@ -90,7 +90,7 @@
 			border: 0;
 			border-radius: var(--shell-radius);
 			background: transparent;
-			color: var(--np-ink);
+			color: var(--ui-ink);
 			font: inherit;
 			font-size: 15px;
 			font-weight: 600;
@@ -119,7 +119,7 @@
 			border: 0;
 			border-radius: var(--shell-radius);
 			background: transparent;
-			color: var(--np-ink);
+			color: var(--ui-ink);
 			cursor: pointer;
 		}
 	}

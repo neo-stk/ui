@@ -36,6 +36,12 @@ ts.run('no-raw-format', rule, {
 		{ code: `const s = d.toISOString().slice(0, 19);`, filename: lib },
 		// The module itself, the one file allowed by name
 		{ code: `new Intl.NumberFormat('en').format(v); v.toFixed(1);`, filename: 'src/lib/i18n/format.ts' },
+		// A file the product allows with the option
+		{
+			code: `v.toFixed(1);`,
+			filename: 'src/lib/x/watermark.ts',
+			options: [{ allow: { 'src/lib/x/watermark.ts': 'a fixed format on purpose' } }]
+		},
 		// Amounts given to texts: formatted, text, or not an amount
 		{
 			code: `t('x.count', { count: formatNumber(list.length), n: formatNumber(i + 1) }); tn('a', 'b', list.length, { total: formatNumber(all.length) });`,
@@ -46,6 +52,12 @@ ts.run('no-raw-format', rule, {
 		{ code: `formatTime(at, { seconds: true }); other('x', { count: list.length });`, filename: lib }
 	],
 	invalid: [
+		{
+			code: `v.toFixed(1);`,
+			filename: lib,
+			options: [{ allow: { 'src/lib/x/watermark.ts': 'a fixed format on purpose' } }],
+			errors: [{ messageId: 'toFixed' }]
+		},
 		{ code: `const t = when.toLocaleString();`, filename: lib, errors: [{ messageId: 'locale' }] },
 		{
 			code: `const t = when.toLocaleDateString('de', {});`,

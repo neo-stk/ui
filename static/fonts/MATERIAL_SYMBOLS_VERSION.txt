@@ -7,11 +7,11 @@ Font version: Version 2.978
 Axes: FILL=0, GRAD=0, opsz=20, wght=400
 License: Apache License 2.0
 Built by: scripts/build-material-symbols.py (same source and axes as the products' consoles)
-Icon count: 60
+Icon count: 67
 
 File: MaterialSymbolsOutlined.woff2
-  size: 6600
-  sha256: 49c082729c7b03ffef218ae4af4a40ca789aa5bfc674b0a0fcb93bce10dcb85f
+  size: 7128
+  sha256: 26b7f9e75349a41c015b8231ac80b746568dfd0646ba4ae86dd3173771434b89
 
 Icons (alphabetical):
-accessibility_new,add,arrow_forward,arrow_upward,autorenew,cancel,check,check_circle,chevron_left,chevron_right,close,code,content_copy,contrast,control_point_duplicate,delete,delete_forever,devices,download,drive_file_rename_outline,edit,error,expand_more,folder,history,info,key,keyboard,language,link,link_off,logout,menu_book,more_vert,notifications,person,play_arrow,print,qr_code_2,refresh,replay,restart_alt,restore_from_trash,save,search,sell,send,settings,settings_backup_restore,stop,support_agent,task_alt,timer,toggle_off,toggle_on,upload,visibility,visibility_off,voicemail,warning
+accessibility_new,add,arrow_forward,arrow_upward,autorenew,call,cancel,check,check_circle,chevron_left,chevron_right,close,code,content_copy,contrast,control_point_duplicate,delete,delete_forever,devices,download,drive_file_rename_outline,edit,error,expand_more,folder,help,history,info,key,keyboard,language,link,link_off,lock,logout,menu,menu_book,monitor,more_horiz,more_vert,notifications,person,play_arrow,print,qr_code_2,refresh,replay,restart_alt,restore_from_trash,save,search,sell,send,settings,settings_backup_restore,stop,support_agent,task_alt,timer,toggle_off,toggle_on,tune,upload,visibility,visibility_off,voicemail,warning

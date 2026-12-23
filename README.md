@@ -60,6 +60,11 @@ the source with its own Svelte, SvelteKit and Vite. There is no npm package and 
    it uses with the English text. Translations stay in the product's language files, and a test in
    the product fails when one of these keys is missing in a language.
 
+6. **Lint rules.** The product's `eslint.config.ts` imports `no-literal-ui-text`,
+   `named-icon-control` and `no-raw-format` from `./kit/eslint-rules`. Files of its own that may
+   format values themselves go into `no-raw-format`'s option:
+   `{ allow: { 'src/lib/x.ts': 'why' } }`.
+
 ## The look
 
 The console is flat: a page is one surface, and rows, space and type give it its order instead of
@@ -84,6 +89,11 @@ reads.
 - **Type:** titles and section headings are semibold; labels, row titles, setting names and table
   headings are medium; error text is regular. Counts next to entries and tabs are in the accent
   colour, never in a state colour.
+- **On and off:** a setting that is on or off is a `Switch`; picking entries of a list or agreeing
+  to something is a `Checkbox`. Notes under a switch start at its label, `--switch-w` and
+  `--check-gap` in.
+- **Help:** one short sentence that says what the name doesn't. What needs more goes into the docs.
+- **Icons:** Material Symbols everywhere, 20 px in the rail and top bars, 18 px in buttons and menus.
 - **States:** each status tone has its own mark (a filled dot, an hourglass, a ring, a triangle, a
   square), so colour is never the only cue. A toast says its tone in words only when it has no
   title.
@@ -95,6 +105,10 @@ and settings groups and form sections inside them pass it on. A table, a chart's
 view's list clip at the text's edge and set it back to `0px`, so a flush button there stays where it
 was. A page's own box that clips or has less than 13 px of padding does the same; a padded one
 reserves the room with `--flush-start-gutter: var(--flush-room)`.
+
+The frame's own tokens start with `--ui-` (`--ui-fill`, `--ui-line`, `--ui-ink`). Their old names,
+`--np-*`, still have the same values for pages that read them. A stylesheet that sets one has to set
+the `--ui-` name, since the kit no longer reads the old one.
 
 ## Change a component
 

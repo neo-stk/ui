@@ -108,7 +108,7 @@
 		place-items: center;
 		width: 100%;
 		height: var(--topbar-h);
-		color: var(--np-ink);
+		color: var(--ui-ink);
 		text-decoration: none;
 	}
 	.rail-logo {
@@ -149,8 +149,8 @@
 		text-align: center;
 		text-decoration: none;
 		transition:
-			background-color var(--np-motion-fill),
-			color var(--np-motion-fill);
+			background-color var(--ui-motion-fill),
+			color var(--ui-motion-fill);
 	}
 	.rail-label {
 		max-width: 100%;
@@ -184,8 +184,8 @@
 		color: var(--rail-ink);
 		cursor: pointer;
 		transition:
-			background-color var(--np-motion-fill),
-			color var(--np-motion-fill);
+			background-color var(--ui-motion-fill),
+			color var(--ui-motion-fill);
 	}
 	.rail-icon-btn[aria-expanded='true'] {
 		background: var(--rail-current-bg);

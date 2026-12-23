@@ -28,6 +28,9 @@ afterEach(() => {
 	theme.shown = 'light';
 });
 
+/** A link's words, without its icon's glyph name */
+const words = (a: HTMLElement) => a.querySelector('.rail-label')?.textContent?.trim() ?? '';
+
 describe('Rail', () => {
 	test('hides completely when the signed-in account has only one area', async () => {
 		const Rail = (await import('../../../src/lib/shell/Rail.svelte')).default;
@@ -50,11 +53,7 @@ describe('Rail', () => {
 			helpId: 'help',
 			onhelp: () => {}
 		});
-		expect(screen.getAllByRole('link').map((a) => a.textContent?.trim())).toEqual([
-			'',
-			'Phone',
-			'Supervisor'
-		]);
+		expect(screen.getAllByRole('link').map(words)).toEqual(['', 'Phone', 'Supervisor']);
 		expect(screen.getByRole('link', { name: 'Supervisor' })).toHaveAttribute('aria-current', 'true');
 		expect(screen.getByRole('link', { name: 'Phone' })).not.toHaveAttribute('aria-current');
 		sup.unmount();
@@ -81,11 +80,7 @@ describe('Rail', () => {
 		sample.logo = false;
 		render(Rail, props);
 		expect(screen.queryByRole('link', { name: 'Acme' })).toBeNull();
-		expect(screen.getAllByRole('link').map((a) => a.textContent?.trim())).toEqual([
-			'Phone',
-			'Supervisor',
-			'Admin'
-		]);
+		expect(screen.getAllByRole('link').map(words)).toEqual(['Phone', 'Supervisor', 'Admin']);
 	});
 });
 
