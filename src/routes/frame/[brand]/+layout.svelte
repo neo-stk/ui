@@ -133,8 +133,8 @@
 <style>
 	.sample-strip {
 		padding: 8px 44px;
-		border-bottom: 1px solid var(--np-line);
-		color: var(--np-ink-2);
+		border-bottom: 1px solid var(--ui-line);
+		color: var(--ui-ink-2);
 		font-size: 13px;
 	}
 	.sample-top {

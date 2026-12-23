@@ -88,20 +88,20 @@
 		position: relative;
 		flex: none;
 		padding: 8px 12px 11px;
-		color: var(--np-ink-2);
+		color: var(--ui-ink-2);
 		font-size: 14px;
 		font-weight: 500;
 		text-decoration: none;
 		white-space: nowrap;
 		transition:
-			background-color var(--np-motion-fill),
-			color var(--np-motion-fill);
+			background-color var(--ui-motion-fill),
+			color var(--ui-motion-fill);
 	}
 	.page-tab:first-child {
 		padding-inline-start: 0;
 	}
 	.page-tab[aria-current='page'] {
-		color: var(--np-ink);
+		color: var(--ui-ink);
 		font-weight: 600;
 	}
 	.page-tab[aria-current='page']::after {
@@ -120,13 +120,13 @@
 		color: var(--count-ink);
 		font-size: 12px;
 		font-weight: 600;
-		font-variant-numeric: var(--np-numbers);
+		font-variant-numeric: var(--ui-numbers);
 	}
 	@media (hover: hover) {
 		.page-tab:not([aria-current='page']):hover {
 			border-radius: var(--nav-radius) var(--nav-radius) 0 0;
 			background: var(--nav-hover-bg);
-			color: var(--np-ink);
+			color: var(--ui-ink);
 		}
 	}
 	@media (max-width: 767px) {

@@ -200,7 +200,7 @@
 		cursor: pointer;
 	}
 	.account-icon-btn.is-rail {
-		--presence-ring: var(--np-rail);
+		--presence-ring: var(--ui-rail);
 	}
 	.account-icon-btn.is-compact {
 		width: 44px;
@@ -208,10 +208,10 @@
 	}
 	.account-icon-btn :global(.avatar) {
 		--avatar-size: 38px;
-		border: 1px solid var(--np-line-strong);
+		border: 1px solid var(--ui-line-strong);
 		border-radius: 50%;
-		background: var(--np-bg);
-		color: var(--np-ink);
+		background: var(--ui-bg);
+		color: var(--ui-ink);
 		font-size: 12px;
 		font-weight: 600;
 		letter-spacing: 0.02em;
@@ -228,7 +228,7 @@
 	}
 	.account-icon-btn:hover :global(.avatar),
 	.account-icon-btn[aria-expanded='true'] :global(.avatar) {
-		background: var(--np-hover);
+		background: var(--ui-hover);
 	}
 	.account-icon-btn:hover,
 	.account-icon-btn[aria-expanded='true'] {

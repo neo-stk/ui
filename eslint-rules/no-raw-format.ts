@@ -25,7 +25,8 @@
  *     where the file has type information, anything typed number. Pass
  *     formatNumber(...); tn formats its own count
  *
- * Files allowed by name, each with its reason, are in ALLOWED. Tests and
+ * Files allowed by name, each with its reason, are in ALLOWED. A product
+ * adds its own with the option `allow`, path ending to reason. Tests and
  * e2e are not linted by it.
  */
 import type { Rule } from 'eslint';
@@ -148,7 +149,13 @@ const rule: Rule.RuleModule = {
 		docs: {
 			description: 'Format dates, times, numbers and sizes for people only through src/lib/i18n/format.ts'
 		},
-		schema: [],
+		schema: [
+			{
+				type: 'object',
+				properties: { allow: { type: 'object', additionalProperties: { type: 'string' } } },
+				additionalProperties: false
+			}
+		],
 		messages: {
 			locale:
 				'{{name}}() formats in the browser’s or the console language’s format. Use formatDate, formatDateTime, formatTime or formatNumber from #lib/i18n/format.ts.',
@@ -165,7 +172,8 @@ const rule: Rule.RuleModule = {
 	},
 	create(context) {
 		const file = context.filename.replace(/\\/g, '/');
-		if (Object.keys(ALLOWED).some((p) => file.endsWith(p))) return {};
+		const { allow = {} } = (context.options[0] ?? {}) as { allow?: Record<string, string> };
+		if (Object.keys({ ...ALLOWED, ...allow }).some((p) => file.endsWith(p))) return {};
 		const services = (context.sourceCode.parserServices ?? {}) as {
 			program?: { getTypeChecker(): TypeChecker };
 			esTreeNodeToTSNodeMap?: { get(n: unknown): unknown };

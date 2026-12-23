@@ -121,7 +121,7 @@
 	}
 	.site-name {
 		overflow: hidden;
-		color: var(--np-ink);
+		color: var(--ui-ink);
 		font-size: 14px;
 		font-weight: 600;
 		text-overflow: ellipsis;
@@ -148,8 +148,8 @@
 		font-weight: var(--nav-weight);
 		text-decoration: none;
 		transition:
-			background-color var(--np-motion-fill),
-			color var(--np-motion-fill);
+			background-color var(--ui-motion-fill),
+			color var(--ui-motion-fill);
 	}
 	.nav-entry-label {
 		overflow: hidden;
@@ -163,7 +163,7 @@
 		min-width: 18px;
 		font-size: 12px;
 		font-weight: 600;
-		font-variant-numeric: var(--np-numbers);
+		font-variant-numeric: var(--ui-numbers);
 		text-align: end;
 		color: var(--count-ink);
 	}
@@ -181,7 +181,7 @@
 	.area-nav-note {
 		flex: none;
 		padding: 10px 18px 14px;
-		color: var(--np-ink-3);
+		color: var(--ui-ink-3);
 		font-size: 12px;
 	}
 	.area-nav-foot {
@@ -202,14 +202,14 @@
 		border: 0;
 		border-radius: var(--shell-radius);
 		background: transparent;
-		color: var(--np-ink-2);
+		color: var(--ui-ink-2);
 		cursor: pointer;
 	}
 	@media (hover: hover) {
 		.nav-entry:not([aria-current='page']):hover,
 		.foot-icon-btn:hover {
 			background: var(--nav-hover-bg);
-			color: var(--np-ink);
+			color: var(--ui-ink);
 		}
 	}
 	@media (max-width: 767px) {
