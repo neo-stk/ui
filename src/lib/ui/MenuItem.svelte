@@ -18,7 +18,9 @@
   file (true, or the file name), as on Button. `haspopup` says the item
   opens another menu or a dialog (aria-haspopup). `hint`: a line under the
   label that says what the item does (its description, not part of its
-  name, so typeahead and the accessible name keep the label alone).
+  name, so typeahead and the accessible name keep the label alone). It is
+  aria-hidden, which keeps it out of the name; aria-describedby reads it
+  all the same.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -106,7 +108,6 @@
 		{role}
 		aria-checked={type === 'item' ? undefined : checked}
 		aria-haspopup={haspopup}
-		aria-labelledby={hint ? `${uid}-label` : undefined}
 		aria-describedby={hint ? `${uid}-hint` : undefined}
 		tabindex="-1"
 		aria-disabled={disabled || undefined}
@@ -120,9 +121,10 @@
 		{:else if icon}
 			<Icon name={icon} />
 		{/if}{#if hint}<span class="menu-item-text"
-				><span class="menu-item-label" id="{uid}-label">{@render children()}</span><span
+				><span class="menu-item-label">{@render children()}</span><span
 					class="menu-item-hint"
-					id="{uid}-hint">{hint}</span
+					id="{uid}-hint"
+					aria-hidden="true">{hint}</span
 				></span
 			>{:else}<span class="menu-item-label">{@render children()}</span>{/if}
 		{#if type === 'radio'}

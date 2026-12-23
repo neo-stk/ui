@@ -77,7 +77,7 @@
 		onclick={() => toast.info(`${spec.rowAction}: ${r.title}`)}>{spec.rowAction}</Button
 	><MenuButton kebab label="Actions for {r.title}"
 		><MenuItem icon="open" onselect={() => (open = r)}>Open</MenuItem><MenuItem icon="edit">Edit</MenuItem
-		><MenuItem icon="copy">Copy link</MenuItem><MenuDivider /><MenuItem
+		><MenuItem icon="copy" hint="A link to this row">Copy link</MenuItem><MenuDivider /><MenuItem
 			icon="delete"
 			danger
 			onselect={() => remove(r)}>{spec.deleteWord}…</MenuItem

@@ -66,6 +66,12 @@ describe('MenuItem', () => {
 		render(MenuItem, { href: '/api/recordings/1/download', download: true, children: text('Recording') });
 		expect(screen.getByRole('menuitem', { name: 'Recording' })).toHaveAttribute('download', '');
 	});
+
+	test('a hint is the description, and no part of what names the item', () => {
+		render(MenuItem, { hint: 'Opens the task manager', children: text('Ctrl+Alt+Del') });
+		const item = screen.getByRole('menuitem', { name: 'Ctrl+Alt+Del' });
+		expect(item).toHaveAccessibleDescription('Opens the task manager');
+	});
 });
 
 describe('IconButton', () => {
