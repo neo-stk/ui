@@ -85,9 +85,9 @@
 		cursor: pointer;
 	}
 	/* A switch (Switch.svelte): a round track with a knob at its start, filled
-	   with the knob at the end when on. The names repeat the attribute so the
-	   disabled checkbox in base.css doesn't draw over it. */
-	input.toggle-switch.toggle-switch.toggle-switch {
+	   with the knob at the end when on. base.css leaves it out of its
+	   disabled checkboxes. */
+	input.toggle-switch {
 		--knob: calc(var(--switch-h) - 6px);
 		appearance: none;
 		display: inline-flex;
@@ -98,7 +98,6 @@
 		border: 1px solid var(--border);
 		border-radius: calc(var(--switch-h) / 2);
 		background: transparent;
-		mask: none;
 		transition:
 			background-color var(--motion),
 			border-color var(--motion);
@@ -111,7 +110,7 @@
 		background: var(--text-muted);
 		transition: margin-inline-start var(--motion);
 	}
-	input.toggle-switch.toggle-switch.toggle-switch:checked {
+	input.toggle-switch:checked {
 		border-color: var(--accent);
 		background: var(--accent);
 	}
@@ -123,7 +122,7 @@
 		opacity: 0.5;
 	}
 	@media (forced-colors: active) {
-		input.toggle-switch.toggle-switch.toggle-switch:checked {
+		input.toggle-switch:checked {
 			forced-color-adjust: none;
 			border-color: Highlight;
 			background: Highlight;

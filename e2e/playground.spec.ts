@@ -371,3 +371,19 @@ test('the padded containers reserve the room a flush text button hangs into, the
 	await page.goto('/frame/neodesk/support/devices?focus=1');
 	expect((await room('.main-content')).width).toBe(0);
 });
+
+test('a locked switch stays a switch when the base styles load after the components', async ({ page }) => {
+	await page.goto('/components/kit-checks');
+	const look = () =>
+		page.locator('input.toggle-switch:disabled').evaluateAll((all) =>
+			all.map((el) => {
+				const c = getComputedStyle(el);
+				return [c.maskImage, c.borderTopWidth, c.borderRadius, c.backgroundColor, c.width];
+			})
+		);
+	const before = await look();
+	expect(before).toHaveLength(2);
+	// A product's build may put base.css last
+	await page.addStyleTag({ path: 'src/lib/styles/base.css' });
+	expect(await look()).toEqual(before);
+});
