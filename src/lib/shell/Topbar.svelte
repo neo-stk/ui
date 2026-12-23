@@ -1,5 +1,5 @@
 <!--
-  Desktop workspace top bar (56 px, hidden on phone widths where PhoneTopbar
+  Desktop workspace top bar (hidden on phone widths where PhoneTopbar
   renders instead): global search trigger (Ctrl+K / Cmd+K / /) on the start
   edge and Notifications on the end edge, then the product's `actions`.
   Help and Account live on the rail bottom so this strip stays calm and
@@ -81,7 +81,7 @@
 		aria-keyshortcuts="Control+K Meta+K /"
 		onclick={onsearch}
 	>
-		<RailIcon name="search" size={16} />
+		<RailIcon name="search" size={18} />
 		<span class="search-label">{tf('search.placeholder', t('search.title'))}</span>
 		<span class="search-keys" aria-hidden="true">
 			{#each kbdParts as part (part)}

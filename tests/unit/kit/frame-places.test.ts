@@ -269,7 +269,7 @@ describe('the rest', () => {
 	test("an area's icon that the rail does not draw is a Material Symbols glyph", async () => {
 		sample.nav = owner.map((a) => (a.id === 'phone' ? { ...a, icon: 'support_agent' } : a));
 		const view = await frame();
-		const glyph = view.container.querySelector('.rail .rail-glyph');
+		const glyph = view.container.querySelector('.rail .rail-icon');
 		expect(glyph).toHaveTextContent('support_agent');
 		expect(glyph).toHaveClass('material-icons');
 	});

@@ -144,6 +144,8 @@
 		hDefault: 'Placeholder in --text-muted.',
 		lFocus: 'Focus',
 		lDisabled: 'Disabled',
+		switchOn: 'On',
+		switchOff: 'Off',
 		lInvalid: 'Invalid',
 		eInvalid: 'Use a port from 1 to 65535.',
 		lSelect: 'Select',
@@ -906,10 +908,15 @@
 					<Radio label={S.radio} name="kr" value="a" bind:group={radioRow} />
 					<Radio label={S.radio} name="kr" value="b" bind:group={radioRow} />
 				</span>
-				<Switch inline label={S.online} checked />
+			</div>
+			<div class="kit-row">
+				<Switch inline label={S.switchOn} checked />
+				<Switch inline label={S.switchOff} />
+				<Switch inline label={S.lDisabled} checked disabled />
+				<Switch inline label={S.lDisabled} disabled />
 			</div>
 			<div class="kit-stack">
-				<Checkbox label={S.twoFactor} hint={S.twoFactorHint} checked />
+				<Switch label={S.twoFactor} hint={S.twoFactorHint} checked />
 			</div>
 			<div class="kit-stack">
 				<ChoiceList

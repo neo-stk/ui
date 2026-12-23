@@ -89,6 +89,11 @@ reads.
 - **Type:** titles and section headings are semibold; labels, row titles, setting names and table
   headings are medium; error text is regular. Counts next to entries and tabs are in the accent
   colour, never in a state colour.
+- **On and off:** a setting that is on or off is a `Switch`; picking entries of a list or agreeing
+  to something is a `Checkbox`. Notes under a switch start at its label, `--switch-w` and
+  `--check-gap` in.
+- **Help:** one short sentence that says what the name doesn't. What needs more goes into the docs.
+- **Icons:** Material Symbols everywhere, 20 px in the rail and top bars, 18 px in buttons and menus.
 - **States:** each status tone has its own mark (a filled dot, an hourglass, a ring, a triangle, a
   square), so colour is never the only cue. A toast says its tone in words only when it has no
   title.

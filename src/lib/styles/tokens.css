@@ -113,6 +113,10 @@
 	/* Checkboxes and radios: sized to the 14px text, one gap to the label */
 	--check-size: 16px;
 	--check-gap: var(--space-2);
+	/* Switches: the track; the notes under a switch start at its label,
+	   --switch-w + --check-gap in */
+	--switch-w: 32px;
+	--switch-h: 18px;
 	--row-h: 44px;
 	/* Every row (nav, lists, facts, tables, menus) uses the same inset */
 	--row-pad-x: var(--space-3);
@@ -137,7 +141,7 @@
 	/* Layout */
 	--rail-w: 76px;
 	--nav-w: 196px;
-	--topbar-h: 56px;
+	--topbar-h: 48px;
 	/* Sticky bars at the bottom: the save bar of a changed form, and the
 	   navigation bar on phones (base.css keeps focus clear of them) */
 	--save-bar-h: 64px;
@@ -317,6 +321,8 @@
 		--control-h: 44px;
 		--control-h-sm: 44px;
 		--check-size: 20px;
+		--switch-w: 44px;
+		--switch-h: 24px;
 		--row-h: 48px;
 	}
 }
@@ -329,6 +335,7 @@
 
 @media (max-width: 767px) {
 	:root {
+		--topbar-h: 56px;
 		--title-size: 1.5rem; /* 24px, phone page titles */
 		--title-line: 1.875rem; /* 30px */
 	}
