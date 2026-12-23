@@ -80,6 +80,7 @@
 		gap: var(--space-3);
 	}
 	.pg-main {
+		--flush-start-gutter: var(--flush-room);
 		max-width: var(--content-max);
 		padding: var(--space-5) var(--page-pad) var(--space-7);
 	}

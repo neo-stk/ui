@@ -35,6 +35,7 @@
 		border-top: 1px solid var(--rule);
 	}
 	.split-list {
+		--flush-start-gutter: 0px;
 		border-inline-end: 1px solid var(--rule);
 		overflow-y: auto;
 		min-width: 0;

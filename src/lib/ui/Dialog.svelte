@@ -172,6 +172,7 @@
 		}
 	}
 	.modal {
+		--flush-start-gutter: var(--flush-room);
 		display: flex;
 		flex-direction: column;
 		width: 100%;

@@ -590,6 +590,7 @@
 		margin-bottom: var(--space-3);
 	}
 	.table-scroll {
+		--flush-start-gutter: 0px;
 		position: relative;
 		overflow-x: auto;
 		min-width: 0;

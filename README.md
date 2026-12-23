@@ -88,11 +88,13 @@ reads.
   square), so colour is never the only cue. A toast says its tone in words only when it has no
   title.
 
-For a text button at the start of a column, set `flush` on Button or a labelled MenuButton.
-Set `--flush-start-gutter` to the space reserved before the column text, inside its clipping edge.
-A column can reserve that space with `padding-inline-start: var(--flush-start-gutter)`.
-Use `calc(var(--control-pad-x) + 1px)` for the default size or
-`calc(var(--control-pad-x-sm) + 1px)` for the small size. Both sizes keep their usual padding.
+For a text button at the start of a column, set `flush` on Button or a labelled MenuButton: its label
+lines up with the text above it.
+The frame's page area, sheets, dialogs and Help reserve the room it needs (`--flush-start-gutter`),
+and settings groups and form sections inside them pass it on. A table, a chart's table and a split
+view's list clip at the text's edge and set it back to `0px`, so a flush button there stays where it
+was. A page's own box that clips or has less than 13 px of padding does the same; a padded one
+reserves the room with `--flush-start-gutter: var(--flush-room)`.
 
 ## Change a component
 

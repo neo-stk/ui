@@ -45,7 +45,9 @@
 
 {#if held.waiting && liveUpdates.paused}
 	<div class="new-entries">
-		<Button size="sm" icon="arrow_upward" {busy} onclick={() => void show()}>{t('live.new_entries')}</Button>
+		<Button size="sm" flush icon="arrow_upward" {busy} onclick={() => void show()}
+			>{t('live.new_entries')}</Button
+		>
 	</div>
 {/if}
 

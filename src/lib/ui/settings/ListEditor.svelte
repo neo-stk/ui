@@ -122,7 +122,9 @@
 		<p class="list-empty">{tf('settings_ui.list_empty', 'No entries.')}</p>
 	{/if}
 	<div class="list-add">
-		<Button id={`${id}-add`} icon="add" size="sm" {disabled} onclick={() => void add()}>{addLabel}</Button>
+		<Button id={`${id}-add`} icon="add" size="sm" flush {disabled} onclick={() => void add()}
+			>{addLabel}</Button
+		>
 		{#each offered as q (q.value)}
 			<Button size="sm" variant="ghost" icon="add" {disabled} onclick={() => void add(q.value)}
 				>{q.label}</Button
