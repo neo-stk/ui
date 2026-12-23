@@ -318,6 +318,11 @@ test('the sample console: a row opens its sheet, the row menu asks before deleti
 	await expect(sheet).toBeHidden();
 
 	await page.getByRole('button', { name: 'Actions for Tom Albers' }).click();
+	// An item with a hint among them: the hint is its description, not its name
+	await expect(page.getByRole('menuitem', { name: 'Copy link', exact: true })).toHaveAccessibleDescription(
+		'A link to this row'
+	);
+	await noAxeViolations(page);
 	await page.getByRole('menuitem', { name: /Remove user/ }).click();
 	const ask = page.getByRole('alertdialog').or(page.getByRole('dialog', { name: 'Remove user?' }));
 	await expect(ask).toBeVisible();
