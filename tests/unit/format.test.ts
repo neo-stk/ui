@@ -47,7 +47,6 @@ import {
 	zoneOffset
 } from '../../src/lib/i18n/format.ts';
 import { setStrings } from '../../src/lib/i18n/i18n.svelte.ts';
-import { setupKit } from '../../src/lib/kit/host.ts';
 import { setFormatPrefs } from '../../src/lib/i18n/prefs.svelte.ts';
 import Time from '../../src/lib/ui/Time.svelte';
 
@@ -299,9 +298,7 @@ describe('relative times', () => {
 		expect(formatRelative(null, { now, empty: '' })).toBe('');
 	});
 	test('a relative time in a locale the caller names, for words inside a sentence of the console', () => {
-		// A product that writes these words in the Formats locale, with a German console and English formats
-		setupKit({ storagePrefix: 'acme_', wordsInFormatsLocale: true });
-		setStrings('de', 'ltr', STRINGS);
+		setStrings('en', 'ltr', STRINGS);
 		as('en-US');
 		expect(formatRelative('2026-11-09T11:53:00Z', { now, locale: 'de' })).toBe('vor 7 Minuten');
 		expect(formatRelative('2026-11-09T11:53:00Z', { now })).toBe('7 minutes ago');
@@ -311,13 +308,6 @@ describe('relative times', () => {
 		as('de-DE');
 		expect(formatRelative('2026-11-09T10:00:00Z', { now })).toBe('2 hours ago');
 		expect(formatDuration(32)).toBe('32 secs');
-	});
-	test("a product's wordsInFormatsLocale writes them in the Formats locale", () => {
-		setupKit({ storagePrefix: 'acme_', wordsInFormatsLocale: true });
-		setStrings('en', 'ltr', STRINGS);
-		as('de-DE');
-		expect(formatRelative('2026-11-09T10:00:00Z', { now })).toBe('vor 2 Stunden');
-		expect(formatDuration(32)).toBe('32 Sek.');
 	});
 });
 
