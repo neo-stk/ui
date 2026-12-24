@@ -127,7 +127,14 @@
 		background: var(--seg-on-bg);
 		color: var(--seg-on-ink);
 		font-weight: var(--strong);
-		box-shadow: inset 0 calc(-1 * var(--tab-mark-h)) 0 var(--seg-on-mark);
+	}
+	.segment input:checked + label::after {
+		position: absolute;
+		inset-inline: 0;
+		bottom: 0;
+		height: var(--tab-mark-h);
+		background: var(--seg-on-mark);
+		content: '';
 	}
 	.segment input:focus-visible + label {
 		z-index: 2;
@@ -164,6 +171,9 @@
 			background: Highlight;
 			color: HighlightText;
 			forced-color-adjust: none;
+		}
+		.segment input:checked + label::after {
+			content: none;
 		}
 	}
 </style>
