@@ -8,7 +8,10 @@
   field, or the safest footer button (Cancel); Tab stays inside; Escape, a
   click on the dimmed page and the close button close it (not when
   `blocking`); focus goes back to what opened it. Opened while a sheet is
-  open, it sits on top and Escape closes only the dialog.
+  open, it sits on top and Escape closes only the dialog. Opened while
+  another dialog is open, it replaces that one; with `over` it sits on top
+  of it, for a question in the middle of what the other dialog does (the
+  password before a save): that one stays with what was typed.
 
   Footer buttons come as the `footer` snippet: Cancel first, the answer
   last (`variant="danger"` when it destroys something); a destructive
@@ -42,6 +45,7 @@
 		title: string;
 		message?: string;
 		blocking?: boolean;
+		over?: boolean;
 		size?: 'small' | 'default' | 'large';
 		class?: string;
 		onclose?: () => void;
@@ -56,6 +60,7 @@
 		title,
 		message,
 		blocking = false,
+		over = false,
 		size = 'default',
 		class: cls = '',
 		onclose,
@@ -90,7 +95,8 @@
 				element: el,
 				dismiss,
 				replace: forceClose,
-				blocking: () => blocking
+				blocking: () => blocking,
+				over
 			});
 			// A click that starts and ends on the dimmed page closes; a text
 			// selection dragged out of the dialog does not

@@ -1,9 +1,10 @@
 /**
  * Open dialogs and sheets, the top one last.
  *
- * A dialog opened while a sheet is open sits on top of it; any other new
- * dialog or sheet replaces what is open. Escape closes the top one only
- * (unless it is blocking). Closing a sheet also closes a dialog on it.
+ * A dialog opened while a sheet is open sits on top of it, and so does one
+ * marked `over` on a dialog; any other new dialog or sheet replaces what is
+ * open. Escape closes the top one only
+ * (unless it is blocking). Closing a layer also closes what sits on it.
  * When a layer closes, focus goes back to what opened it.
  *
  * Everything in <body> outside the top layer is inert while it is open,
@@ -28,6 +29,8 @@ export interface LayerOptions {
 	/** Another layer replaced it, or the sheet under it closed: close without asking */
 	replace: () => void;
 	blocking: () => boolean;
+	/** A dialog that sits on an open dialog too, which stays as it is under it */
+	over?: boolean;
 }
 
 interface Layer extends LayerOptions {
@@ -78,7 +81,7 @@ export function openLayer(options: LayerOptions): () => void {
 	closePopups();
 	let opener = activeElement();
 	for (let top = stack.at(-1); top; top = stack.at(-1)) {
-		if (options.kind === 'dialog' && top.kind === 'sheet') break;
+		if (options.kind === 'dialog' && (options.over || top.kind === 'sheet')) break;
 		stack.pop();
 		// Opened from inside the layer it replaces: hand focus back to that one's opener later
 		if (opener && top.element.contains(opener)) opener = top.opener;
@@ -94,7 +97,10 @@ export function openLayer(options: LayerOptions): () => void {
 		const index = stack.indexOf(layer);
 		if (index >= 0) {
 			const above = stack.splice(index);
-			for (const l of above.slice(1).reverse()) l.replace();
+			for (const l of above.slice(1).reverse()) {
+				l.opener = opener;
+				l.replace();
+			}
 		}
 		overlays.layers = stack.length;
 		syncInert();
@@ -103,7 +109,11 @@ export function openLayer(options: LayerOptions): () => void {
 		// or is still inside it; not when another layer has taken it
 		const active = document.activeElement;
 		const lost = !active || active === document.body || layer.element.contains(active);
-		if (lost && layer.opener?.isConnected) layer.opener.focus({ preventScroll: true });
+		if (!lost) return;
+		if (layer.opener?.isConnected) layer.opener.focus({ preventScroll: true });
+		// The opener takes no focus, such as the button of a form that is being sent
+		const below = stack.at(-1)?.element;
+		if (below && !below.contains(document.activeElement)) below.focus({ preventScroll: true });
 	};
 }
 

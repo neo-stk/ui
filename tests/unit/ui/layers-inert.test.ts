@@ -39,6 +39,35 @@ describe('page behind layers', () => {
 		expect(document.activeElement).toBe(opener);
 	});
 
+	test('a question over a dialog leaves it with what was typed, and gives it back', async () => {
+		const user = userEvent.setup();
+		render(Harness, { scene: 'question' });
+		const opener = screen.getByRole('button', { name: 'Open' });
+		await user.click(opener);
+		const upload = screen.getByRole('dialog', { name: 'Upload' });
+		await user.type(screen.getByLabelText('File'), 'key.pem');
+		await user.click(screen.getByRole('button', { name: 'Save' }));
+		const question = screen.getByRole('dialog', { name: 'Confirm it is you' });
+		expect(bodyChild(upload)).toHaveAttribute('inert');
+		expect(bodyChild(question)).not.toHaveAttribute('inert');
+		expect(question).toContainElement(document.activeElement as HTMLElement);
+		await user.click(screen.getByRole('button', { name: 'Confirm' }));
+		expect(question).not.toBeInTheDocument();
+		expect(bodyChild(upload)).not.toHaveAttribute('inert');
+		expect(bodyChild(opener)).toHaveAttribute('inert');
+		expect(screen.getByLabelText('File')).toHaveValue('key.pem');
+		expect(upload).toContainElement(document.activeElement as HTMLElement);
+		// Escape closes one at a time, and the dialog takes the question with it
+		await user.click(screen.getByRole('button', { name: 'Save' }));
+		await user.keyboard('{Escape}');
+		expect(screen.getAllByRole('dialog')).toEqual([upload]);
+		await user.click(screen.getByRole('button', { name: 'Save' }));
+		await user.click(screen.getByRole('button', { name: 'Close both' }));
+		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(bodyChild(opener)).not.toHaveAttribute('inert');
+		expect(document.activeElement).toBe(opener);
+	});
+
 	test('a dialog on a sheet makes the sheet inert too; closing it gives the sheet back', async () => {
 		const user = userEvent.setup();
 		// The harness asks only when someone listens for the answer
