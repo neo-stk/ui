@@ -11,7 +11,7 @@
 	import { confirm } from '../../../src/lib/ui/dialogs.svelte.ts';
 
 	interface Props {
-		scene: 'menus' | 'groups' | 'radio' | 'dialog' | 'sheet' | 'sheets';
+		scene: 'menus' | 'groups' | 'radio' | 'dialog' | 'question' | 'sheet' | 'sheets';
 		blocking?: boolean;
 		onselect?: (what: string) => void;
 		onanswer?: (answer: boolean) => void;
@@ -92,6 +92,23 @@
 		{#snippet footer()}
 			<Button onclick={() => (dialogOpen = false)}>Cancel</Button>
 			<Button variant="primary" onclick={() => (dialogOpen = false)}>Rename</Button>
+		{/snippet}
+	</Dialog>
+{:else if scene === 'question'}
+	<Button onclick={() => (dialogOpen = true)}>Open</Button>
+	<Dialog bind:open={dialogOpen} title="Upload">
+		<label for="file-name">File</label>
+		<input id="file-name" value="" />
+		{#snippet footer()}
+			<Button disabled={otherOpen} onclick={() => (otherOpen = true)}>Save</Button>
+		{/snippet}
+	</Dialog>
+	<Dialog over bind:open={otherOpen} title="Confirm it is you">
+		<label for="password">Password</label>
+		<input id="password" type="password" />
+		{#snippet footer()}
+			<Button onclick={() => (otherOpen = false)}>Confirm</Button>
+			<Button onclick={() => (dialogOpen = false)}>Close both</Button>
 		{/snippet}
 	</Dialog>
 {:else if scene === 'sheets'}
