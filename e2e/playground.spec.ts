@@ -374,15 +374,17 @@ test('the padded containers reserve the room a flush text button hangs into, the
 
 test('a locked switch stays a switch when the base styles load after the components', async ({ page }) => {
 	await page.goto('/components/kit-checks');
+	const switches = page.locator('input.toggle-switch:disabled');
+	// evaluateAll doesn't wait for the page to draw them
+	await expect(switches).toHaveCount(2);
 	const look = () =>
-		page.locator('input.toggle-switch:disabled').evaluateAll((all) =>
+		switches.evaluateAll((all) =>
 			all.map((el) => {
 				const c = getComputedStyle(el);
 				return [c.maskImage, c.borderTopWidth, c.borderRadius, c.backgroundColor, c.width];
 			})
 		);
 	const before = await look();
-	expect(before).toHaveLength(2);
 	// A product's build may put base.css last
 	await page.addStyleTag({ path: 'src/lib/styles/base.css' });
 	expect(await look()).toEqual(before);
