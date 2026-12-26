@@ -17,7 +17,8 @@ import {
 	type SearchRecord,
 	type SearchSetting
 } from '../../../src/lib/shell/search.ts';
-import { SAMPLE_USER, kitStrings, sample } from '../helpers/sample-host.svelte.ts';
+import { kitStrings } from '../../../src/routes/playground/strings.ts';
+import { SAMPLE_USER, sample } from '../helpers/sample-host.svelte.ts';
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asset: (p: string) => '/' + p }));
 const goto = vi.fn().mockResolvedValue(undefined);

@@ -6,12 +6,12 @@
 import { asset } from '$app/paths';
 import { setStrings } from '#lib/i18n/i18n.svelte.ts';
 import { setupKit, type KitUser } from '#lib/kit/host.ts';
-import STRINGS from '#lib/kit/strings.json';
 import type { NavArea, NavEntry } from '#lib/shell/nav-model.ts';
 import { setTheme } from '#lib/state/theme.svelte.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
 import neodeskNav from './nav-neodesk.json';
 import neopbxNav from './nav-neopbx.json';
+import { kitStrings } from './strings.ts';
 
 export type Brand = 'neopbx' | 'neodesk';
 export const BRANDS: readonly { id: Brand; name: string }[] = [
@@ -61,18 +61,6 @@ export const SAMPLE_USER: KitUser = {
 	avatarVersion: null
 };
 
-/** The kit's English strings as the tree setStrings takes */
-function tree(): Record<string, unknown> {
-	const out: Record<string, unknown> = {};
-	for (const [key, text] of Object.entries(STRINGS as Record<string, string>)) {
-		const parts = key.split('.');
-		let node = out;
-		for (const part of parts.slice(0, -1)) node = (node[part] ??= {}) as Record<string, unknown>;
-		node[parts.at(-1) ?? key] = text;
-	}
-	return out;
-}
-
 const brandName = () => BRANDS.find((b) => b.id === play.brand)?.name ?? '';
 
 export function setupPlayground(): void {
@@ -115,7 +103,7 @@ export function setupPlayground(): void {
 		isOwner: () => false,
 		accountHref: '/',
 		avatarUrl: () => '',
-		loadStrings: async () => tree(),
+		loadStrings: async () => kitStrings(),
 		chooseLanguage: async () => {},
 		chooseTheme: async (choice) => {
 			setTheme(choice);
@@ -127,7 +115,7 @@ export function setupPlayground(): void {
 		saveA11y: async () => {},
 		readError: () => null
 	});
-	setStrings('en', 'ltr', tree() as Parameters<typeof setStrings>[2], [
+	setStrings('en', 'ltr', kitStrings() as Parameters<typeof setStrings>[2], [
 		{ code: 'en', name: 'English', native: 'English', flag: 'en', rtl: false }
 	]);
 }

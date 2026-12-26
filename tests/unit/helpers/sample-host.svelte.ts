@@ -8,7 +8,6 @@
 import { SvelteMap } from 'svelte/reactivity';
 import { vi } from 'vitest';
 import { setupKit, type KitUser } from '../../../src/lib/kit/host.ts';
-import KIT_STRINGS from '../../../src/lib/kit/strings.json';
 import type { NavArea, NavEntry } from '../../../src/lib/shell/nav-model.ts';
 import type { KitNotification } from '../../../src/lib/shell/NotificationsMenu.svelte';
 
@@ -125,18 +124,6 @@ export class SampleFeed {
 		this.items = this.items.map((n) => ({ ...n, read: true }));
 		this.unread = 0;
 	});
-}
-
-/** The kit's English strings (kit/strings.json) as the tree setStrings takes */
-export function kitStrings(): Record<string, unknown> {
-	const tree: Record<string, unknown> = {};
-	for (const [key, text] of Object.entries(KIT_STRINGS as Record<string, string>)) {
-		const parts = key.split('.');
-		let node = tree;
-		for (const part of parts.slice(0, -1)) node = (node[part] ??= {}) as Record<string, unknown>;
-		node[parts.at(-1)!] = text;
-	}
-	return tree;
 }
 
 /** The system's answers to media queries (jsdom has none); undone by vi.unstubAllGlobals */
