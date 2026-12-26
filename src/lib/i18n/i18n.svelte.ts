@@ -69,11 +69,6 @@ export function has(key: string): boolean {
 	return lookup(i18n.strings, key) !== undefined;
 }
 
-/** The plural category of a count in the console language: 'one', 'few', 'many' ... ('other' when the browser doesn't know the language) */
-export function pluralCategory(count: number): Intl.LDMLPluralRule {
-	return pluralRule(count, i18n.lang);
-}
-
 /**
  * The key of a count text in the language's plural form. one and other
  * name the English forms; a language with more forms adds them after the
@@ -84,7 +79,7 @@ export function pluralCategory(count: number): Intl.LDMLPluralRule {
  */
 export function pluralKey(one: string, other: string, count: number): string {
 	if (count === 1) return one;
-	const category = pluralCategory(count);
+	const category = pluralRule(count, i18n.lang);
 	if (category === 'one' && lookup(i18n.strings, one)?.includes('{count}')) return one;
 	if (category !== 'other' && has(`${other}#${category}`)) return `${other}#${category}`;
 	return other;
