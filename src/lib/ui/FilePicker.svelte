@@ -61,6 +61,6 @@
 		}
 	}
 	.file-picker[aria-invalid='true']::file-selector-button {
-		border-color: var(--danger);
+		border: 1px solid var(--danger);
 	}
 </style>
