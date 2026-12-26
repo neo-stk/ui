@@ -138,3 +138,13 @@ export function kitStrings(): Record<string, unknown> {
 	}
 	return tree;
 }
+
+/** The system's answers to media queries (jsdom has none); undone by vi.unstubAllGlobals */
+export function stubMedia(matches: (query: string) => boolean = () => false): void {
+	vi.stubGlobal('matchMedia', (query: string) => ({
+		matches: matches(query),
+		media: query,
+		addEventListener: () => {},
+		removeEventListener: () => {}
+	}));
+}

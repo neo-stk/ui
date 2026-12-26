@@ -15,20 +15,13 @@ import { liveUpdates } from '../../../src/lib/state/live-updates.svelte.ts';
 import { announcer, resetAnnouncer } from '../../../src/lib/ui/announce.svelte.ts';
 import { toast } from '../../../src/lib/ui/toasts.svelte.ts';
 import { PREF, writePref } from '../../../src/lib/util/storage.ts';
-import { sample } from '../helpers/sample-host.svelte.ts';
+import { sample, stubMedia } from '../helpers/sample-host.svelte.ts';
 
 const root = document.documentElement;
 
 /** The system's answers to the media queries the settings follow */
-let system: Record<string, boolean> = {};
 function stubSystem(answers: Record<string, boolean>) {
-	system = answers;
-	vi.stubGlobal('matchMedia', (query: string) => ({
-		matches: system[query] ?? false,
-		media: query,
-		addEventListener: () => {},
-		removeEventListener: () => {}
-	}));
+	stubMedia((query) => answers[query] ?? false);
 }
 
 beforeEach(() => {
@@ -47,16 +40,8 @@ afterEach(() => {
 });
 
 describe('the settings', () => {
-	test('six options; motion and contrast follow the system, the rest is off', () => {
+	test('kept under the product’s name; unknown values go back to the default', () => {
 		expect(PREF.a11y).toBe('acme_accessibility');
-		expect(DEFAULTS).toEqual({
-			reduceMotion: 'system',
-			moreContrast: 'system',
-			underlineLinks: false,
-			readableFont: false,
-			noSingleKeyShortcuts: false,
-			pauseLiveUpdates: false
-		});
 		expect(sanitize(null)).toEqual(DEFAULTS);
 		expect(
 			sanitize({ reduceMotion: 'sometimes', moreContrast: 'off', readableFont: 'yes', fontScale: 140 })

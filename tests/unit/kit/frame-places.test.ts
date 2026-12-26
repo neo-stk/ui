@@ -16,7 +16,7 @@ import ownerNav from '../../fixtures/nav-owner.json';
 import { setupKit, host } from '../../../src/lib/kit/host.ts';
 import type { NavArea } from '../../../src/lib/shell/nav-model.ts';
 import { searchGrouped } from '../../../src/lib/shell/search.ts';
-import { SAMPLE_USER, SampleFeed, sample } from '../helpers/sample-host.svelte.ts';
+import { SAMPLE_USER, SampleFeed, sample, stubMedia } from '../helpers/sample-host.svelte.ts';
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => p || '/', asset: (p: string) => '/' + p }));
 const pageState = { url: new URL('http://localhost/admin/people') };
@@ -34,12 +34,7 @@ beforeEach(() => {
 	sample.nav = owner;
 	sample.user = SAMPLE_USER;
 	pageState.url = new URL('http://localhost/admin/people');
-	vi.stubGlobal('matchMedia', (query: string) => ({
-		matches: false,
-		media: query,
-		addEventListener: () => {},
-		removeEventListener: () => {}
-	}));
+	stubMedia();
 });
 afterEach(() => {
 	cleanup();

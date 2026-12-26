@@ -3,6 +3,7 @@
  * 'system' follows the system's colour scheme.
  */
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { stubMedia } from '../helpers/sample-host.svelte.ts';
 
 // The module keeps one media query: each test loads it fresh with its own system
 beforeEach(async () => {
@@ -14,12 +15,7 @@ const root = document.documentElement;
 const none = { light: null, dark: null };
 
 function stubSystem(dark: boolean) {
-	vi.stubGlobal('matchMedia', (query: string) => ({
-		matches: dark && query === '(prefers-color-scheme: dark)',
-		media: query,
-		addEventListener: () => {},
-		removeEventListener: () => {}
-	}));
+	stubMedia((query) => dark && query === '(prefers-color-scheme: dark)');
 }
 
 afterEach(() => vi.unstubAllGlobals());
