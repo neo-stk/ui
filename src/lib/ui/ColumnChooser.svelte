@@ -152,15 +152,6 @@
 </div>
 
 <style>
-	.menu-anchor {
-		position: relative;
-		display: inline-flex;
-		vertical-align: middle;
-	}
-	.menu-anchor :global(.btn-caret) {
-		margin-inline-end: -4px;
-		font-size: 18px;
-	}
 	.menu {
 		position: absolute;
 		top: calc(100% + var(--space-1));

@@ -300,6 +300,19 @@ input[type='radio']:disabled:checked {
 	background: radial-gradient(circle, var(--text-muted) 0 40%, transparent 45%);
 }
 
+/* ── A button with a popup under it (MenuButton, ColumnChooser) ──
+   Inline controls sit on the middle of the line, whether or not a button
+   starts with an icon. */
+.menu-anchor {
+	position: relative;
+	display: inline-flex;
+	vertical-align: middle;
+}
+.menu-anchor .btn-caret {
+	margin-inline-end: -4px;
+	font-size: 18px;
+}
+
 /* ── Page column ──
    Every page has one left edge: the content column. Headers, toolbars,
    lists, tables and forms all start there. Sections are separated by
