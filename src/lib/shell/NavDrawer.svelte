@@ -46,7 +46,6 @@
 		const el = drawer;
 		if (!open || !el) return;
 		return untrack(() => {
-			const back = document.activeElement as HTMLElement | null;
 			const closed = openLayer({
 				kind: 'sheet',
 				element: el,
@@ -63,7 +62,6 @@
 				el.removeEventListener('keydown', onKey);
 				document.body.style.overflow = '';
 				closed();
-				back?.focus({ preventScroll: true });
 			};
 		});
 	});
