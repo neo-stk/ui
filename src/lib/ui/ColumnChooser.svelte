@@ -194,12 +194,4 @@
 	.checkbox-row:hover {
 		background: var(--hover);
 	}
-	.checkbox-row input {
-		flex-shrink: 0;
-		width: var(--check-size);
-		height: var(--check-size);
-		margin: 0;
-		accent-color: var(--accent);
-		cursor: pointer;
-	}
 </style>
