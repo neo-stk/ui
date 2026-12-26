@@ -352,14 +352,7 @@ export function formatMonth(value: unknown, o: DateOptions = {}): string {
 export function dayKey(value: unknown, o: ZoneOptions = {}): string {
 	const date = parseDate(value);
 	if (!date) return '';
-	const parts = dateFormat('en-US', {
-		year: 'numeric',
-		month: '2-digit',
-		day: '2-digit',
-		timeZone: zoneOf(o).zone
-	}).formatToParts(date);
-	const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
-	return `${part('year')}-${part('month')}-${part('day')}`;
+	return wallClock(date.getTime(), zoneOf(o).zone).slice(0, 10);
 }
 
 /**
@@ -370,18 +363,9 @@ export function dayKey(value: unknown, o: ZoneOptions = {}): string {
 export function fileStamp(value: unknown = new Date()): string {
 	const date = parseDate(value);
 	if (!date) return '';
-	const parts = dateFormat('en-US', {
-		year: 'numeric',
-		month: '2-digit',
-		day: '2-digit',
-		hour: '2-digit',
-		minute: '2-digit',
-		second: '2-digit',
-		hourCycle: 'h23',
-		timeZone: zoneOf({ zone: 'server' }).zone
-	}).formatToParts(date);
-	const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
-	return [part('year'), part('month'), part('day'), part('hour'), part('minute'), part('second')].join('-');
+	return wallClock(date.getTime(), zoneOf({ zone: 'server' }).zone)
+		.slice(0, 19)
+		.replace(/[T:]/g, '-');
 }
 
 /**
@@ -433,6 +417,11 @@ function zoneOffsetMs(at: number, zone: string): number {
 	);
 }
 
+/** The zone's wall clock at an instant, "2026-12-02T14:03:05.000Z" (its Z is not meant) */
+function wallClock(at: number, zone: string): string {
+	return new Date(at + zoneOffsetMs(at, zone)).toISOString();
+}
+
 /** The instant the zone's wall clock shows `wall` (written as if in UTC); a time the clocks skip is the hour after */
 function wallInstant(wall: number, zone: string): number {
 	const first = wall - zoneOffsetMs(wall, zone);
@@ -474,17 +463,7 @@ export function wallClockInstant(local: string, zone = ''): number | null {
 /** An instant as the wall clock in zone (the reader's when empty), the way a datetime-local field takes it */
 export function wallClockText(at: number, zone = ''): string {
 	const z = zone && knownZone(zone) ? zone : readerTimeZone();
-	const parts = dateFormat('en-US', {
-		timeZone: z,
-		hourCycle: 'h23',
-		year: 'numeric',
-		month: '2-digit',
-		day: '2-digit',
-		hour: '2-digit',
-		minute: '2-digit'
-	}).formatToParts(at);
-	const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
-	return `${part('year').padStart(4, '0')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
+	return wallClock(at, z).slice(0, 16);
 }
 
 /** The calendar day delta days after day ("2026-12-31", 1 is "2027-01-01") */
