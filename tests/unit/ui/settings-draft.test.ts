@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { PartlySaved, SettingsDraft } from '../../../src/lib/ui/settings/draft.svelte.ts';
+import { PartlySaved, SettingsDraft, saveAndConfirm } from '../../../src/lib/ui/settings/draft.svelte.ts';
 import { anyDirty } from '../../../src/lib/settings/dirty.ts';
 import { dismissAll, toasts } from '../../../src/lib/ui/toasts.svelte.ts';
 
@@ -107,6 +107,39 @@ describe('SettingsDraft', () => {
 			from: '10.0.0.0/8',
 			to: '10.0.0.0/8, 192.168.0.0/16'
 		});
+	});
+	test('what is edited while a save runs stays a change and is not read over', async () => {
+		dismissAll();
+		const d = draft();
+		const reload = vi.fn();
+		d.set('keep', 7);
+		await saveAndConfirm(
+			d,
+			async () => {
+				d.set('keep', 9);
+				d.set('device.view', false);
+			},
+			{ reload }
+		);
+		expect(d.changes.map((c) => [c.field, c.fromValue, c.toValue])).toEqual([
+			['device.view', true, false],
+			['keep', 7, 9]
+		]);
+		expect(reload).not.toHaveBeenCalled();
+		await saveAndConfirm(d, async () => {}, { reload });
+		expect(d.dirty).toBe(false);
+		expect(reload).toHaveBeenCalledOnce();
+		dismissAll();
+	});
+	test('a value the save itself puts into the draft is no change', async () => {
+		const d = draft();
+		d.set('keep', 7);
+		await d.save(async () => {
+			d.values.keep = 5;
+			d.values['device.view'] = false;
+		});
+		expect(d.loaded.keep).toBe(5);
+		expect(d.dirty).toBe(false);
 	});
 	test('resetting every field after a failed save clears the error', async () => {
 		const d = draft();
