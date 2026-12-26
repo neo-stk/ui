@@ -39,6 +39,7 @@
 	import type { Snippet } from 'svelte';
 	import { untrack } from 'svelte';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
+	import FormStatus from './FormStatus.svelte';
 	import IconButton from './IconButton.svelte';
 	import { focusInitial, trapTab } from './focus.ts';
 	import { keepFocusInView } from './keep-in-view.ts';
@@ -173,13 +174,7 @@
 			{#if footer || status !== undefined}
 				<div class="sheet-footer">
 					{#if status !== undefined}
-						<p
-							class={['form-status', 'sheet-status', statusTone !== 'neutral' && `is-${statusTone}`]}
-							role="status"
-							aria-live="polite"
-						>
-							{status}
-						</p>
+						<FormStatus message={status} tone={statusTone} class="sheet-status" />
 					{/if}
 					{@render footer?.()}
 				</div>
@@ -293,20 +288,10 @@
 	/* What the last action did: a line of its own above the buttons. Empty,
 	   it stays in the accessibility tree (so the message is announced) but
 	   takes no room. */
-	.form-status {
-		color: var(--text-muted);
-	}
-	.form-status.is-ok {
-		color: var(--success);
-	}
-	.form-status.is-error {
-		color: var(--danger);
-	}
-	.sheet-status {
+	.sheet :global(.sheet-status) {
 		flex: 1 0 100%;
-		margin: 0;
 	}
-	.sheet-status:empty {
+	.sheet :global(.sheet-status:empty) {
 		position: absolute;
 		width: 1px;
 		height: 1px;
