@@ -1,13 +1,12 @@
 /**
  * What a page tells the shell, and what the shell tells pages.
  *
- * Title: the document title is "<page> - <app name>" and the breadcrumb
- * ends with the page. Both default to the page's entry
- * in the navigation; a page that is not in it, or wants another name,
+ * Title: the document title is "<page> - <app name>". It defaults to the
+ * page's entry in the navigation; a page that is not in it, or wants another name,
  * calls setPageTitle() (reset on every navigation).
  *
- * Refresh: requestRefresh() sends the window event "app:refresh" (the
- * Refresh of a paused live page). Pages reload their data with
+ * Refresh: the window event "app:refresh" asks the page to reload its data
+ * (the Refresh of a paused live page). Pages reload their data with
  *   $effect(() => onRefresh(load));
  */
 
@@ -22,11 +21,6 @@ export function setPageTitle(title: string | null): void {
 }
 
 export const REFRESH_EVENT = 'app:refresh';
-
-/** Ask the page to reload its data */
-export function requestRefresh(): void {
-	window.dispatchEvent(new CustomEvent(REFRESH_EVENT));
-}
 
 /** Call fn on Refresh (and after an approval elsewhere); returns the function that stops it */
 export function onRefresh(fn: () => void): () => void {

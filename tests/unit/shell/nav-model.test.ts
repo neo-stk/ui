@@ -4,7 +4,6 @@ import supervisorNav from '../../fixtures/nav-supervisor.json';
 import userNav from '../../fixtures/nav-user.json';
 import {
 	activeAreaFor,
-	breadcrumb,
 	defaultHref,
 	defaultPage,
 	entryTitle,
@@ -131,23 +130,6 @@ describe('activeAreaFor, findEntry, entryTitle, navHasHref', () => {
 		expect(navHasHref(owner, '/supervisor/calls/recordings')).toBe(false);
 		expect(navHasHref(user, '/supervisor/calls')).toBe(false);
 		expect(navHasHref(user, '/phone/calls')).toBe(true);
-	});
-});
-
-describe('breadcrumb', () => {
-	test('area, entry, then tab or custom title without duplicates', () => {
-		expect(breadcrumb(findNavMatch(owner, '/admin/people/extensions'))).toEqual([
-			'Admin',
-			'People',
-			'Extensions'
-		]);
-		expect(breadcrumb(findNavMatch(owner, '/admin/people/extensions/201'), 'Reception')).toEqual([
-			'Admin',
-			'People',
-			'Reception'
-		]);
-		expect(breadcrumb(findNavMatch(owner, '/phone'))).toEqual(['Phone']);
-		expect(breadcrumb(findNavMatch(owner, '/account'), 'Your account')).toEqual(['Your account']);
 	});
 });
 

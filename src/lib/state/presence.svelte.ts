@@ -1,7 +1,6 @@
 /**
  * My status (online, away, busy) of the signed-in person, kept in this
- * browser and told with an event, so the account menu, other pages and
- * other tabs stay in step.
+ * browser, so the account menu, other pages and other tabs stay in step.
  */
 
 import { readPref, writePref, PREF } from '#lib/util/storage.ts';
@@ -28,15 +27,10 @@ export function initPresence(): void {
 	window.addEventListener('storage', (e) => {
 		if (e.key === PREF.presence && valid(e.newValue)) myPresence.status = e.newValue;
 	});
-	window.addEventListener('bd:presence', (e) => {
-		const s = (e as CustomEvent<{ status: unknown }>).detail?.status;
-		if (valid(s)) myPresence.status = s;
-	});
 }
 
 export function setPresence(status: string): void {
 	if (!valid(status)) return;
 	myPresence.status = status;
 	writePref(PREF.presence, status);
-	window.dispatchEvent(new CustomEvent('bd:presence', { detail: { status } }));
 }
