@@ -44,6 +44,7 @@ import {
 	resolveFormats,
 	shiftDay,
 	timeZones,
+	wallClockInstant,
 	zoneOffset
 } from '../../src/lib/i18n/format.ts';
 import { setStrings } from '../../src/lib/i18n/i18n.svelte.ts';
@@ -403,6 +404,14 @@ describe('money', () => {
 		expect(parseMoney('-3', 'EUR')).toBeNull();
 		expect(moneyInput(1250, 'EUR')).toBe('12.50');
 	});
+	test('amounts in the digits and the grouping the reader’s format writes', () => {
+		as('ar-EG');
+		expect(parseMoney(moneyInput(123450, 'EUR'), 'EUR')).toBe(123450);
+		as('en-IN');
+		expect(parseMoney('12,34,567.50', 'EUR')).toBe(123456750);
+		expect(parseMoney('1,234,567', 'EUR')).toBe(123456700);
+		expect(parseMoney('12,34,56', 'EUR')).toBeNull();
+	});
 });
 
 describe('country names', () => {
@@ -514,6 +523,16 @@ describe('days, axes and small units', () => {
 		expect(dayStart('2026-12-02', { zone: 'server' })?.toISOString()).toBe('2026-12-01T15:00:00.000Z');
 		expect(dayStart('no day')).toBeNull();
 		expect(dayKey(dayStart('2026-12-02'))).toBe('2026-12-02');
+	});
+	test('a time the clocks skip is the hour after, east and west of UTC', () => {
+		const at = (local: string, zone: string) => new Date(wallClockInstant(local, zone)!).toISOString();
+		expect(at('2026-03-29T02:30', 'Europe/Berlin')).toBe('2026-03-29T01:30:00.000Z');
+		expect(at('2026-03-08T02:30', 'America/New_York')).toBe('2026-03-08T07:30:00.000Z');
+		expect(at('2026-03-08T03:30', 'America/New_York')).toBe('2026-03-08T07:30:00.000Z');
+		// Santiago skips midnight: the day starts at 01:00
+		expect(dayStart('2026-09-06', { timeZone: 'America/Santiago' })?.toISOString()).toBe(
+			'2026-09-06T04:00:00.000Z'
+		);
 	});
 	test('shifting a day is calendar arithmetic', () => {
 		expect(shiftDay('2026-12-31', 1)).toBe('2027-01-01');

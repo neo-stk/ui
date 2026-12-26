@@ -27,9 +27,14 @@
 
 	function holdWhileUsed(node: HTMLElement) {
 		const id = toast.id;
-		const hold = () => pause(id);
+		let hovered = false;
+		const hold = (e: Event) => {
+			if (e.type === 'pointerenter') hovered = true;
+			pause(id);
+		};
 		const release = (e: Event) => {
-			if (e instanceof FocusEvent && node.contains(e.relatedTarget as Node | null)) return;
+			if (e.type === 'pointerleave') hovered = false;
+			if (e instanceof FocusEvent && (hovered || node.contains(e.relatedTarget as Node | null))) return;
 			if (e.type === 'pointerleave' && node.contains(document.activeElement)) return;
 			resume(id);
 		};

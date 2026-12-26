@@ -83,7 +83,7 @@ export function statusTone(word: string | null | undefined): Tone {
 		.trim()
 		.toLowerCase()
 		.replace(/[\s-]+/g, '_');
-	if (w in TONES) return w as Tone;
+	if (Object.hasOwn(TONES, w)) return w as Tone;
 	for (const [tone, words] of Object.entries(TONES) as [Tone, readonly string[]][]) {
 		if (words.includes(w)) return tone;
 	}

@@ -15,7 +15,9 @@
 	let { text, class: cls = '', children }: { text: string; class?: string; children: Snippet } = $props();
 
 	const id = $props.id();
-	let open = $state(false);
+	let focused = $state(false);
+	let hovered = $state(false);
+	const open = $derived(focused || hovered);
 	let box = $state<HTMLElement | null>(null);
 	let flip = $state(false);
 
@@ -44,12 +46,18 @@
 		flip = rtl ? r.left < clip.left : r.right > clip.right;
 	});
 
-	function onkeydown(e: KeyboardEvent) {
-		if (e.key !== 'Escape' || !open) return;
-		// Only the tooltip closes, not a sheet or dialog around it
-		e.stopPropagation();
-		open = false;
-	}
+	// Listens at the window while it is open: over a pointer, focus is somewhere else
+	$effect(() => {
+		if (!open) return;
+		const onkeydown = (e: KeyboardEvent) => {
+			if (e.key !== 'Escape') return;
+			// Only the tooltip closes, not a sheet or dialog around it
+			e.stopPropagation();
+			focused = hovered = false;
+		};
+		window.addEventListener('keydown', onkeydown, true);
+		return () => window.removeEventListener('keydown', onkeydown, true);
+	});
 </script>
 
 <!-- Text that takes focus so its tooltip opens from the keyboard too; it does nothing on Enter -->
@@ -58,11 +66,10 @@
 	class={['tip', cls]}
 	tabindex="0"
 	aria-describedby={id}
-	onfocus={() => (open = true)}
-	onblur={() => (open = false)}
-	onpointerenter={() => (open = true)}
-	onpointerleave={() => (open = false)}
-	{onkeydown}
+	onfocus={() => (focused = true)}
+	onblur={() => (focused = false)}
+	onpointerenter={() => (hovered = true)}
+	onpointerleave={() => (hovered = false)}
 	>{@render children()}<span
 		class={['tip-box', flip && 'tip-end']}
 		role="tooltip"
@@ -94,6 +101,14 @@
 		line-height: 1.4;
 		white-space: normal;
 		text-align: start;
+	}
+	/* The gap above the box belongs to it, so the pointer can cross to the text */
+	.tip-box::before {
+		content: '';
+		position: absolute;
+		inset-inline: -1px;
+		bottom: 100%;
+		height: calc(var(--space-1) + 1px);
 	}
 	.tip-box.tip-end {
 		inset-inline-start: auto;

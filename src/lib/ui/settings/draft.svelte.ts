@@ -74,6 +74,8 @@ export class SettingsDraft<T extends Values = Values> {
 	lastSaved = $state.raw<Change[]>([]);
 
 	#specs: Partial<Record<string, FieldSpec>>;
+	/** Fields set while a save runs: what they hold now was not sent */
+	#setWhileSaving: string[] = [];
 
 	constructor(initial: T, specs: Partial<Record<keyof T & string, FieldSpec>> = {}) {
 		this.#specs = specs;
@@ -84,6 +86,7 @@ export class SettingsDraft<T extends Values = Values> {
 	load(values: T): void {
 		this.loaded = copy(values);
 		this.values = copy(values);
+		this.#setWhileSaving = [];
 		this.error = '';
 	}
 
@@ -102,7 +105,12 @@ export class SettingsDraft<T extends Values = Values> {
 	}
 
 	set<K extends keyof T & string>(field: K, value: T[K]): void {
-		this.values[field] = value;
+		this.#put(field, value);
+	}
+
+	#put(field: string, value: unknown): void {
+		(this.values as Values)[field] = value;
+		if (this.busy) this.#setWhileSaving.push(field);
 		this.error = '';
 	}
 
@@ -111,7 +119,7 @@ export class SettingsDraft<T extends Values = Values> {
 	}
 
 	reset(field: string): void {
-		(this.values as Values)[field] = copy(this.loaded[field]);
+		this.#put(field, copy(this.loaded[field]));
 	}
 
 	/** Take the current values of these fields (all when none are named) as the saved ones */
@@ -153,9 +161,10 @@ export class SettingsDraft<T extends Values = Values> {
 	}
 
 	/**
-	 * Save the changes with `run`. On success the edited values become the
-	 * loaded ones and `lastSaved` lists what changed; on failure the changes
-	 * stay and `error` says why. Returns whether it worked.
+	 * Save the changes with `run`. On success the saved values become the
+	 * loaded ones and `lastSaved` lists what changed; what set() changed
+	 * while it ran stays as a change. On failure the changes stay and `error` says
+	 * why. Returns whether it worked.
 	 */
 	async save(run: (changes: Change[]) => Promise<unknown>): Promise<boolean> {
 		const changes = this.changes;
@@ -163,15 +172,15 @@ export class SettingsDraft<T extends Values = Values> {
 		this.busy = true;
 		this.error = '';
 		this.lastSaved = changes;
+		this.#setWhileSaving = [];
 		try {
 			await run(changes);
-			const saved = copy(this.values);
-			this.loaded = saved;
+			this.#keep(Object.keys(this.values), changes);
 			return true;
 		} catch (err) {
 			const kept = err instanceof PartlySaved ? err.saved : null;
 			this.lastSaved = kept ? changes.filter((c) => kept.includes(c.field)) : [];
-			if (kept) this.commit([...kept]);
+			if (kept) this.#keep(kept, changes);
 			// Say what did save; the bar keeps the rest and says why it did not
 			if (this.lastSaved.length) toast.success(savedMessage(this.lastSaved));
 			// A cancelled step-up: the person chose not to go on
@@ -184,6 +193,21 @@ export class SettingsDraft<T extends Values = Values> {
 		} finally {
 			this.busy = false;
 		}
+	}
+
+	/**
+	 * Take the values of these fields as loaded: what they hold now, since
+	 * `run` may have put what the server made of them there. A field set()
+	 * while it ran takes what was sent, or stays as it was when it was not
+	 */
+	#keep(fields: readonly string[], sent: readonly Change[]): void {
+		const next = copy(this.loaded) as Values;
+		for (const field of fields) {
+			const change = sent.find((c) => c.field === field);
+			if (!this.#setWhileSaving.includes(field)) next[field] = copy((this.values as Values)[field]);
+			else if (change) next[field] = change.toValue;
+		}
+		this.loaded = next as T;
 	}
 
 	/** Make the page ask before it is left while this draft has changes. Returns the undo (fits an $effect) */
@@ -214,7 +238,7 @@ export interface ConfirmOptions {
 	 * toast offers Undo: for permissions, sign-in rules and policies.
 	 */
 	undo?: (changes: Change[]) => Promise<unknown>;
-	/** After a save or an undo: read the data again */
+	/** After a save or an undo: read the data again. Not while the draft has changes made during the save */
 	reload?: () => unknown;
 }
 
@@ -253,6 +277,6 @@ export async function saveAndConfirm<T extends Values>(
 				}
 			: undefined
 	});
-	await reload?.();
+	if (!draft.dirty) await reload?.();
 	return true;
 }

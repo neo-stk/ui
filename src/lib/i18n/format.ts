@@ -433,6 +433,15 @@ function zoneOffsetMs(at: number, zone: string): number {
 	);
 }
 
+/** The instant the zone's wall clock shows `wall` (written as if in UTC); a time the clocks skip is the hour after */
+function wallInstant(wall: number, zone: string): number {
+	const first = wall - zoneOffsetMs(wall, zone);
+	// Across a change of the clock the offset at the result can differ
+	const at = wall - zoneOffsetMs(first, zone);
+	const skipped = at + zoneOffsetMs(at, zone) !== wall;
+	return skipped ? Math.max(first, at) : at;
+}
+
 /**
  * The instant a calendar day "YYYY-MM-DD" starts (or the given hour of it
  * starts) in the zone it is shown in: the reader's unless timeZone or
@@ -443,11 +452,7 @@ export function dayStart(day: string, o: ZoneOptions & { hour?: number } = {}): 
 	if (!m) return null;
 	const zone = zoneOf(o).zone;
 	const wall = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), o.hour ?? 0);
-	let at = wall - zoneOffsetMs(wall, zone);
-	// Across a change of the clock the offset at the result can differ
-	const again = wall - zoneOffsetMs(at, zone);
-	if (again !== at) at = again;
-	return new Date(at);
+	return new Date(wallInstant(wall, zone));
 }
 
 /**
@@ -463,8 +468,7 @@ export function wallClockInstant(local: string, zone = ''): number | null {
 	const [y, mo, d, h, mi] = m.slice(1).map(Number) as [number, number, number, number, number];
 	const wall = Date.UTC(y, mo - 1, d, h, mi);
 	if (Number.isNaN(wall)) return null;
-	const first = wall - zoneOffsetMs(wall, z);
-	return wall - zoneOffsetMs(first, z);
+	return wallInstant(wall, z);
 }
 
 /** An instant as the wall clock in zone (the reader's when empty), the way a datetime-local field takes it */
@@ -859,12 +863,19 @@ export function formatMoney(
 	}
 }
 
-/** The decimal and grouping signs of the reader's number format */
-function separators(): { decimal: string; group: string } {
-	const parts = numberFormat(formatLocale(), {}).formatToParts(12345.6);
+/**
+ * The decimal and grouping signs of the reader's number format, the digits
+ * it writes, 0 first, and how many digits its groups before the last have
+ * (2 in Indian formats: "12,34,567")
+ */
+function numberSigns(): { decimal: string; group: string; digits: string[]; groupSize: number } {
+	const parts = numberFormat(formatLocale(), {}).formatToParts(123456789.5);
+	const integers = parts.filter((p) => p.type === 'integer');
 	return {
 		decimal: parts.find((p) => p.type === 'decimal')?.value ?? '.',
-		group: parts.find((p) => p.type === 'group')?.value ?? ','
+		group: parts.find((p) => p.type === 'group')?.value ?? ',',
+		digits: Array.from({ length: 10 }, (_, n) => numberFormat(formatLocale(), {}).format(n)),
+		groupSize: Array.from(integers.at(-2)?.value ?? '123').length
 	};
 }
 
@@ -876,11 +887,14 @@ const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  * in en) as minor units of currency, without floats: null when it is not
  * an amount of 0 or more, or has more decimals than the currency ("12.5"
  * for JPY). The other common decimal sign counts too when it can't be
- * grouping ("12.50" in de is 12,50; "1.250" stays 1250). Empty text is null.
+ * grouping ("12.50" in de is 12,50; "1.250" stays 1250). The digits are
+ * 0 to 9 or those the reader's format writes ("١٢٫٥٠"). Empty text is null.
  */
 export function parseMoney(text: string, currency: string): number | null {
-	const { decimal, group } = separators();
-	const s = String(text ?? '').replace(/[\s\u00a0\u202f]/g, '');
+	const { decimal, group, digits: own, groupSize } = numberSigns();
+	const s = String(text ?? '')
+		.replace(/[\s\u00a0\u202f]/g, '')
+		.replace(/\p{Nd}/gu, (d) => (own.includes(d) ? String(own.indexOf(d)) : d));
 	if (!s) return null;
 	let whole = s;
 	let frac = '';
@@ -896,8 +910,10 @@ export function parseMoney(text: string, currency: string): number | null {
 		[whole, frac] = [s.slice(0, s.indexOf(other)), s.slice(s.indexOf(other) + 1)];
 	}
 	if ((at >= 0 || frac) && !/^\d+$/.test(frac)) return null;
-	const grouped = group.trim() ? new RegExp(`^\\d{1,3}(?:${escapeRe(group)}\\d{3})+$`) : null;
-	if (!/^\d+$/.test(whole) && !grouped?.test(whole)) return null;
+	const sign = escapeRe(group);
+	const isGrouped = (size: number) =>
+		new RegExp(`^\\d{1,${size}}(?:${sign}\\d{${size}})*${sign}\\d{3}$`).test(whole);
+	if (!/^\d+$/.test(whole) && !(group.trim() && (isGrouped(3) || isGrouped(groupSize)))) return null;
 	const digits = minorDigits(currency);
 	if (frac.length > digits) return null;
 	const minor = Number(whole.replace(/\D/g, '') + frac.padEnd(digits, '0'));
