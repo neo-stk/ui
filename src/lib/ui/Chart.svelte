@@ -25,6 +25,8 @@
 <script lang="ts">
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import { formatBytes, formatDuration, formatNumber, formatPercent } from '#lib/i18n/format.ts';
+	import Table from './Table.svelte';
+	import type { Column } from './table.ts';
 
 	interface Props {
 		kind?: 'line' | 'columns';
@@ -272,6 +274,14 @@
 
 	const plotName = $derived(label + (summary ? '. ' + summary : ''));
 	const tableName = $derived(tf('chart.table_label', '{label} as a table', { label }));
+	const numberColumns = $derived<Column<{ name: string; i: number }>[]>([
+		{ id: 'x', label: xHeading, primary: true, text: (row) => row.name },
+		...series.map((s, si) => ({
+			id: `s${si}`,
+			label: s.name,
+			text: (row: { i: number }) => fmt(s.values[row.i])
+		}))
+	]);
 </script>
 
 <figure class="chart">
@@ -369,30 +379,13 @@
 
 	<details class="chart-table disclosure">
 		<summary>{tf('chart.show_table', 'Show the numbers')}</summary>
-		<!-- A scroll box that may overflow must be reachable by keyboard -->
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-		<div class="table-scroll" tabindex="0" role="region" aria-label={tableName}>
-			<table class="data-table">
-				<thead>
-					<tr>
-						<th scope="col">{xHeading}</th>
-						{#each series as s, si (si)}
-							<th scope="col">{s.name}</th>
-						{/each}
-					</tr>
-				</thead>
-				<tbody>
-					{#each labels as lab, i (i)}
-						<tr>
-							<th scope="row">{lab}</th>
-							{#each series as s, si (si)}
-								<td class="num-cell">{fmt(s.values[i])}</td>
-							{/each}
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+		<Table
+			label={tableName}
+			rows={labels.map((name, i) => ({ name, i }))}
+			columns={numberColumns}
+			key={(row) => String(row.i)}
+			virtualThreshold={Infinity}
+		/>
 	</details>
 </figure>
 
@@ -585,51 +578,6 @@
 	.disclosure[open] > summary {
 		margin-bottom: var(--space-3);
 	}
-	.table-scroll {
-		--flush-start-gutter: 0px;
-		position: relative;
-		overflow-x: auto;
-		min-width: 0;
-		margin-inline: calc(-1 * var(--row-pad-x));
-	}
-	.data-table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: var(--text-base);
-	}
-	.data-table th {
-		height: 40px;
-		padding: var(--row-pad-y) var(--row-pad-x);
-		border-top: 1px solid var(--rule);
-		border-bottom: 1px solid var(--rule);
-		background: var(--bg);
-		color: var(--th-ink);
-		font-size: var(--th-size);
-		font-weight: var(--strong);
-		text-align: start;
-		white-space: nowrap;
-	}
-	.data-table td {
-		height: var(--row-h);
-		padding: var(--space-1) var(--row-pad-x);
-		border-bottom: 1px solid var(--rule);
-		vertical-align: middle;
-		font-variant-numeric: tabular-nums;
-	}
-	/* Row headers (the x column) read as the first cell of their row */
-	.data-table tbody th {
-		height: var(--row-h);
-		padding: var(--space-1) var(--row-pad-x);
-		border-top: 0;
-		background: transparent;
-		color: var(--text);
-		font-size: inherit;
-		font-weight: 400;
-	}
-	.data-table tbody tr:hover :is(td, th) {
-		background: var(--bg-subtle);
-	}
-
 	@media (forced-colors: active) {
 		.chart-line {
 			stroke: CanvasText;
