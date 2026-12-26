@@ -60,14 +60,6 @@
 </label>
 
 <style>
-	input {
-		flex-shrink: 0;
-		width: var(--check-size);
-		height: var(--check-size);
-		margin: 0;
-		accent-color: var(--accent);
-		cursor: pointer;
-	}
 	.checkbox-row {
 		display: flex;
 		align-items: center;
