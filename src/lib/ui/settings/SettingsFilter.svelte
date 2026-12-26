@@ -8,6 +8,7 @@
 <script lang="ts">
 	import { tf, tn } from '#lib/i18n/i18n.svelte.ts';
 	import SearchField from '../SearchField.svelte';
+	import SectionLinks from './SectionLinks.svelte';
 	import type { SettingsFilter } from './filter.svelte.ts';
 
 	interface Props {
@@ -29,12 +30,7 @@
 		<SearchField label={name} placeholder={name} bind:value={filter.query} />
 	</div>
 	{#if sections.length && !filter.active}
-		<nav class="section-links" aria-label={tf('settings_ui.sections', 'Sections on this page')}>
-			<!-- Links within this page -->
-			<!-- eslint-disable svelte/no-navigation-without-resolve -->
-			{#each sections as s (s.id)}<a href={`#${s.id}`}>{s.label}</a>{/each}
-			<!-- eslint-enable svelte/no-navigation-without-resolve -->
-		</nav>
+		<SectionLinks {sections} />
 	{/if}
 	<p class="filter-result" aria-live="polite">
 		{#if none}{tf('settings_ui.filter_none', 'Nothing matches "{query}". Try fewer or other words.', {
@@ -58,25 +54,6 @@
 	.filter-field {
 		flex: 0 1 20rem;
 		min-width: min(100%, 14rem);
-	}
-	.section-links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1) var(--space-4);
-	}
-	.section-links a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 32px;
-		text-decoration: none;
-	}
-	.section-links a:hover {
-		text-decoration: underline;
-	}
-	@media (pointer: coarse) {
-		.section-links a {
-			min-height: 44px;
-		}
 	}
 	.filter-result {
 		flex-basis: 100%;
