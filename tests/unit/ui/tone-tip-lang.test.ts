@@ -41,6 +41,22 @@ describe('explanations on focus', () => {
 		expect(tip).toBeVisible();
 	});
 
+	test('stays while the label has focus or the pointer; Escape closes it with focus elsewhere', async () => {
+		render(Status, { tone: 'warning', label: 'No signal', title: 'No report for 10 minutes.' });
+		const status = document.querySelector('.status .tip') as HTMLElement;
+		const tip = screen.getByRole('tooltip', { hidden: true });
+		await fireEvent.focus(status);
+		await fireEvent.pointerEnter(status);
+		await fireEvent.pointerLeave(status);
+		expect(tip).toBeVisible();
+		await fireEvent.pointerEnter(status);
+		await fireEvent.blur(status);
+		expect(tip).toBeVisible();
+		expect(document.body).toHaveFocus();
+		await userEvent.keyboard('{Escape}');
+		expect(tip).not.toBeVisible();
+	});
+
 	test('a status without one stays plain text, out of the tab order', () => {
 		render(Status, { tone: 'good', label: 'Online' });
 		const status = screen.getByText('Online');
