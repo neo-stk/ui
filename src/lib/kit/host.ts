@@ -14,6 +14,7 @@
  * product's $state keeps the kit in step with it: `nav: () => session.nav`.
  */
 
+import type { A11ySettings } from '#lib/shell/a11y.svelte.ts';
 import type { NavArea, NavEntry, NavMatch, NavTab } from '#lib/shell/nav-model.ts';
 
 /** The signed-in person, as the account menu and the no-access page show them */
@@ -44,16 +45,6 @@ export interface AccountItem {
 	/** A console page without the base; or onselect */
 	href?: string;
 	onselect?: () => void;
-}
-
-/** The six accessibility settings (shell/a11y.svelte.ts) as the kit keeps them */
-export interface KitA11ySettings {
-	reduceMotion: 'system' | 'on' | 'off';
-	moreContrast: 'system' | 'on' | 'off';
-	underlineLinks: boolean;
-	readableFont: boolean;
-	noSingleKeyShortcuts: boolean;
-	pauseLiveUpdates: boolean;
 }
 
 export interface KitHost {
@@ -156,7 +147,7 @@ export interface KitHost {
 	/** Sign out (after asking) */
 	signOut(): Promise<void>;
 	/** Store the accessibility settings for the signed-in account; throw to refuse */
-	saveA11y(settings: KitA11ySettings): Promise<unknown>;
+	saveA11y(settings: A11ySettings): Promise<unknown>;
 
 	/**
 	 * A save that failed with an error from the product's API: the message

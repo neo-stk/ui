@@ -26,10 +26,10 @@ const PATTERNS = ['ui', 'styles'];
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function files(dir) {
-	return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-		const full = path.join(dir, e.name);
-		return e.isDirectory() ? files(full) : [full];
-	});
+	return fs
+		.readdirSync(dir, { recursive: true, withFileTypes: true })
+		.filter((e) => !e.isDirectory())
+		.map((e) => path.join(e.parentPath, e.name));
 }
 
 /** The kit's lines of the map, as a product at `<web-ui>/kit` needs them, in a stable order */

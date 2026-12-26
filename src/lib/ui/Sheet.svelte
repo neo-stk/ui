@@ -39,11 +39,10 @@
 	import type { Snippet } from 'svelte';
 	import { untrack } from 'svelte';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
+	import FormStatus from './FormStatus.svelte';
 	import IconButton from './IconButton.svelte';
-	import { focusInitial, trapTab } from './focus.ts';
-	import { keepFocusInView } from './keep-in-view.ts';
-	import { openLayer } from './layers.ts';
 	import { portal } from './portal.ts';
+	import { openWindow } from './window.ts';
 
 	interface Props {
 		open?: boolean;
@@ -55,7 +54,6 @@
 		statusTone?: 'neutral' | 'ok' | 'error';
 		blocking?: boolean;
 		class?: string;
-		bodyClass?: string;
 		onclose?: () => void;
 		beforeclose?: () => boolean | Promise<boolean>;
 		header?: Snippet<[SheetParts]>;
@@ -75,7 +73,6 @@
 		statusTone = 'neutral',
 		blocking = false,
 		class: cls = '',
-		bodyClass = '',
 		onclose,
 		beforeclose,
 		header,
@@ -106,34 +103,16 @@
 		const el = element;
 		const back = layer;
 		if (!open || !el || !back) return;
-		return untrack(() => {
-			const closed = openLayer({
+		return untrack(() =>
+			openWindow({
 				kind: 'sheet',
 				element: el,
+				backdrop: back,
 				dismiss,
 				replace: forceClose,
 				blocking: () => blocking
-			});
-			let downOnPage = false;
-			const down = (e: PointerEvent) => (downOnPage = e.target === back);
-			const click = (e: MouseEvent) => {
-				if (downOnPage && e.target === back) dismiss();
-				downOnPage = false;
-			};
-			const key = (e: KeyboardEvent) => trapTab(el, e);
-			back.addEventListener('pointerdown', down);
-			back.addEventListener('click', click);
-			el.addEventListener('keydown', key);
-			focusInitial(el);
-			const unkeep = keepFocusInView(el);
-			return () => {
-				unkeep();
-				back.removeEventListener('pointerdown', down);
-				back.removeEventListener('click', click);
-				el.removeEventListener('keydown', key);
-				closed();
-			};
-		});
+			})
+		);
 	});
 </script>
 
@@ -170,18 +149,12 @@
 			{#if body}
 				{@render body(parts)}
 			{:else}
-				<div class={['sheet-body', bodyClass]}>{@render children?.()}</div>
+				<div class="sheet-body">{@render children?.()}</div>
 			{/if}
 			{#if footer || status !== undefined}
 				<div class="sheet-footer">
 					{#if status !== undefined}
-						<p
-							class={['form-status', 'sheet-status', statusTone !== 'neutral' && `is-${statusTone}`]}
-							role="status"
-							aria-live="polite"
-						>
-							{status}
-						</p>
+						<FormStatus message={status} tone={statusTone} class="sheet-status" />
 					{/if}
 					{@render footer?.()}
 				</div>
@@ -295,20 +268,10 @@
 	/* What the last action did: a line of its own above the buttons. Empty,
 	   it stays in the accessibility tree (so the message is announced) but
 	   takes no room. */
-	.form-status {
-		color: var(--text-muted);
-	}
-	.form-status.is-ok {
-		color: var(--success);
-	}
-	.form-status.is-error {
-		color: var(--danger);
-	}
-	.sheet-status {
+	.sheet :global(.sheet-status) {
 		flex: 1 0 100%;
-		margin: 0;
 	}
-	.sheet-status:empty {
+	.sheet :global(.sheet-status:empty) {
 		position: absolute;
 		width: 1px;
 		height: 1px;

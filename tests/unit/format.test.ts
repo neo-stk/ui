@@ -19,7 +19,6 @@ import {
 	formatMilliseconds,
 	formatBitRate,
 	formatModemRate,
-	formatByteRate,
 	formatBytes,
 	formatClock,
 	formatDate,
@@ -314,12 +313,12 @@ describe('relative times', () => {
 
 describe('numbers, percent, sizes and rates', () => {
 	test.each([
-		['en-US', '1,234,567.891', '62%', '1.5 MB', '742 kB', '12.5 Mbit/s', '742 kB/s'],
-		['en-GB', '1,234,567.891', '62%', '1.5 MB', '742 kB', '12.5 Mbit/s', '742 kB/s'],
-		['de-DE', '1.234.567,891', `62${NBSP}%`, '1,5 MB', '742 kB', '12,5 Mbit/s', '742 kB/s'],
-		['ja-JP', '1,234,567.891', '62%', '1.5 MB', '742 KB', '12.5 Mbit/s', '742 kB/s'],
-		['ar-EG', '١٬٢٣٤٬٥٦٧٫٨٩١', '٦٢٪؜', '١٫٥ م.ب', '٧٤٢ كيلوبايت', '١٢٫٥ Mbit/s', '٧٤٢ kB/s']
-	])('%s', (locale, number, percent, mb, kb, bits, bytes) => {
+		['en-US', '1,234,567.891', '62%', '1.5 MB', '742 kB', '12.5 Mbit/s'],
+		['en-GB', '1,234,567.891', '62%', '1.5 MB', '742 kB', '12.5 Mbit/s'],
+		['de-DE', '1.234.567,891', `62${NBSP}%`, '1,5 MB', '742 kB', '12,5 Mbit/s'],
+		['ja-JP', '1,234,567.891', '62%', '1.5 MB', '742 KB', '12.5 Mbit/s'],
+		['ar-EG', '١٬٢٣٤٬٥٦٧٫٨٩١', '٦٢٪؜', '١٫٥ م.ب', '٧٤٢ كيلوبايت', '١٢٫٥ Mbit/s']
+	])('%s', (locale, number, percent, mb, kb, bits) => {
 		as(locale);
 		expect(formatNumber(1234567.891, { maximumFractionDigits: 3 })).toBe(number);
 		expect(formatPercent(62)).toBe(percent);
@@ -327,7 +326,6 @@ describe('numbers, percent, sizes and rates', () => {
 		expect(formatBytes(1_500_000)).toBe(mb);
 		expect(formatBytes(742_400)).toBe(kb);
 		expect(formatBitRate(12_500_000)).toBe(bits);
-		expect(formatByteRate(742_000)).toBe(bytes);
 	});
 	test('sizes and rates are decimal and round like Intl', () => {
 		as('en-GB');
@@ -338,7 +336,6 @@ describe('numbers, percent, sizes and rates', () => {
 		expect(formatBytes(-1)).toBe('');
 		expect(formatBitRate(999_500)).toBe('1 Mbit/s');
 		expect(formatBitRate(850)).toBe('850 bit/s');
-		expect(formatByteRate(1_200_000_000)).toBe('1.2 GB/s');
 		expect(formatModemRate(2400)).toBe('2.4 kbit/s');
 		expect(formatModemRate(14_400)).toBe('14.4 kbit/s');
 		expect(formatModemRate(9600)).toBe('9.6 kbit/s');

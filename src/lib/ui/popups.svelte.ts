@@ -19,12 +19,7 @@ export const overlays = $state({ popup: false, layers: 0 });
 /** Call when a popup opens. Returns the function to call when it closes. */
 export function openPopup(close: Closer): () => void {
 	const id = Symbol('popup');
-	if (current) {
-		const prev = current;
-		current = null;
-		overlays.popup = false;
-		prev.close();
-	}
+	closePopups();
 	current = { id, close };
 	overlays.popup = true;
 	return () => {

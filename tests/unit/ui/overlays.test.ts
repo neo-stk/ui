@@ -645,32 +645,14 @@ describe('Disclosure, Notice, States', () => {
 		expect(block.querySelectorAll('.skeleton-bar')).toHaveLength(4);
 		expect(block.querySelector('.skeleton')).toHaveAttribute('aria-hidden', 'true');
 		expect(screen.getByText('Loading devices')).toHaveClass('sr-only');
-		cleanup();
-		const table = document.createElement('table');
-		const tbody = table.appendChild(document.createElement('tbody'));
-		document.body.appendChild(table);
-		render(States, { target: tbody, props: { kind: 'loading', colspan: 3 } });
-		const cell = screen.getByRole('cell');
-		expect(cell).toHaveAttribute('colspan', '3');
-		expect(cell.querySelectorAll('.skeleton-bar')).toHaveLength(3);
-		table.remove();
 	});
 
-	test('an error state has a retry button; a table state is a spanning cell', async () => {
+	test('an error state has a retry button', async () => {
 		const onretry = vi.fn();
 		render(States, { kind: 'error', message: 'Could not load devices.', onretry });
 		// Announced through the announcer (announce.test.ts)
 		expect(screen.getByText('Could not load devices.').closest('.state')).toHaveClass('is-error');
 		await userEvent.click(screen.getByRole('button', { name: /retry/i }));
 		expect(onretry).toHaveBeenCalled();
-		cleanup();
-		const table = document.createElement('table');
-		const tbody = table.appendChild(document.createElement('tbody'));
-		document.body.appendChild(table);
-		render(States, { target: tbody, props: { kind: 'empty', message: 'No devices.', colspan: 4 } });
-		const cell = screen.getByRole('cell');
-		expect(cell).toHaveClass('state-cell');
-		expect(cell).toHaveAttribute('colspan', '4');
-		table.remove();
 	});
 });

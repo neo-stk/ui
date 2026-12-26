@@ -152,15 +152,6 @@
 </div>
 
 <style>
-	.menu-anchor {
-		position: relative;
-		display: inline-flex;
-		vertical-align: middle;
-	}
-	.menu-anchor :global(.btn-caret) {
-		margin-inline-end: -4px;
-		font-size: 18px;
-	}
 	.menu {
 		position: absolute;
 		top: calc(100% + var(--space-1));
@@ -193,13 +184,5 @@
 	}
 	.checkbox-row:hover {
 		background: var(--hover);
-	}
-	.checkbox-row input {
-		flex-shrink: 0;
-		width: var(--check-size);
-		height: var(--check-size);
-		margin: 0;
-		accent-color: var(--accent);
-		cursor: pointer;
 	}
 </style>

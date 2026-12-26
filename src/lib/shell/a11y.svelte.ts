@@ -26,7 +26,7 @@ import { t } from '#lib/i18n/i18n.svelte.ts';
 import { setLivePaused } from '#lib/state/live-updates.svelte.ts';
 import { announce } from '#lib/ui/announce.svelte.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
-import { PREF, readPref, writePref } from '#lib/util/storage.ts';
+import { PREF, readJsonPref, writeJsonPref } from '#lib/util/storage.ts';
 
 export const FOLLOW = ['system', 'on', 'off'] as const;
 export type Follow = (typeof FOLLOW)[number];
@@ -109,13 +109,7 @@ export function applyToRoot(s: A11ySettings, root: HTMLElement = document.docume
 
 /** The browser's copy */
 export function load(): A11ySettings {
-	const raw = readPref(PREF.a11y);
-	if (raw === null) return { ...DEFAULTS };
-	try {
-		return sanitize(JSON.parse(raw));
-	} catch {
-		return { ...DEFAULTS };
-	}
+	return sanitize(readJsonPref<unknown>(PREF.a11y, null));
 }
 
 class A11yState {
@@ -130,7 +124,7 @@ export const a11y = new A11yState();
 
 function keep(s: A11ySettings): void {
 	a11y.settings = s;
-	writePref(PREF.a11y, JSON.stringify(s));
+	writeJsonPref(PREF.a11y, s);
 	applyToRoot(s);
 }
 

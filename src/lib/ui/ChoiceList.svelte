@@ -121,12 +121,7 @@
 		background: var(--bg-subtle);
 	}
 	.choice > input {
-		flex-shrink: 0;
-		width: var(--check-size);
-		height: var(--check-size);
 		margin: 2px 0 0;
-		accent-color: var(--accent);
-		cursor: pointer;
 	}
 	.choice-title {
 		font-weight: var(--strong);

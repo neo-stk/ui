@@ -304,9 +304,6 @@
 	--ui-line: #29302f;
 	--ui-line-strong: #3d4645;
 	--ui-scrim: rgb(0 0 0 / 0.56);
-}
-
-:root[data-theme='dark'] {
 	--presence-away: #e3b341;
 	--avatar-1: #79b8ff;
 	--avatar-2: #f0a070;

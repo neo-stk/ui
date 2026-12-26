@@ -7,7 +7,6 @@
 	import Input from '#lib/ui/Input.svelte';
 	import ChangesBar from '#lib/ui/settings/ChangesBar.svelte';
 	import ChoiceSegments from '#lib/ui/settings/ChoiceSegments.svelte';
-	import InheritedValue from '#lib/ui/settings/InheritedValue.svelte';
 	import KeepCount from '#lib/ui/settings/KeepCount.svelte';
 	import ListEditor from '#lib/ui/settings/ListEditor.svelte';
 	import RecordPicker from '#lib/ui/settings/RecordPicker.svelte';
@@ -33,7 +32,6 @@
 	let keep = $state({ all: false, count: 7 });
 	let ranges = $state(['192.0.2.0/24', '198.51.100.0/24']);
 	let picked = $state(['sales']);
-	let overridden = $state(true);
 </script>
 
 <SettingsBody
@@ -131,19 +129,6 @@
 					check={(s) => (s.includes('/') ? '' : 'Write a range like 192.0.2.0/24.')}
 					addLabel="Add a range"
 				/>
-			{/snippet}
-		</SettingRow>
-		<SettingRow id="pg-zone" label="Time zone" help="Inherited from the site.">
-			{#snippet control(f)}
-				<InheritedValue
-					id={f.id}
-					{overridden}
-					inherited="Europe/Berlin"
-					inheritLabel="Use the site's"
-					oninherit={() => (overridden = false)}
-				>
-					<Input id={f.id} value="Europe/Vienna" />
-				</InheritedValue>
 			{/snippet}
 		</SettingRow>
 	</SettingsGroup>

@@ -12,11 +12,9 @@
 	import { host } from '#lib/kit/host.ts';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
-	import { shortcutHint } from './search.ts';
+	import { isMac, shortcutHint } from './search.ts';
 
 	let shortcuts = $state(false);
-	const isMac =
-		typeof navigator !== 'undefined' && /Mac|iP(hone|ad|od)/.test(navigator.platform || navigator.userAgent);
 	const keys = $derived([
 		{ keys: [shortcutHint(i18n.lang, isMac), '/'], what: t('help.shortcuts.search') },
 		{ keys: ['↑ ↓', 'Enter'], what: t('help.shortcuts.results') },

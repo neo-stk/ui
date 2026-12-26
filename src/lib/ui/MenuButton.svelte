@@ -36,7 +36,6 @@
 		open?: boolean;
 		describedby?: string;
 		class?: string;
-		menuClass?: string;
 		children: Snippet;
 	}
 
@@ -53,7 +52,6 @@
 		open = $bindable(false),
 		describedby,
 		class: cls = '',
-		menuClass = '',
 		children
 	}: Props = $props();
 
@@ -129,23 +127,8 @@
 		{initialFocus}
 		id={menuId}
 		labelledby={buttonId}
-		class={menuClass}
 		{onclose}
 	>
 		{@render children()}
 	</Menu>
 </span>
-
-<style>
-	/* Inline controls sit on the middle of the line, whether or not a
-	   button starts with an icon */
-	.menu-anchor {
-		position: relative;
-		display: inline-flex;
-		vertical-align: middle;
-	}
-	.menu-anchor :global(.btn-caret) {
-		margin-inline-end: -4px;
-		font-size: 18px;
-	}
-</style>

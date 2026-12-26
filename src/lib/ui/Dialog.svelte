@@ -35,10 +35,8 @@
 	import { untrack } from 'svelte';
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import IconButton from './IconButton.svelte';
-	import { focusInitial, trapTab } from './focus.ts';
-	import { keepFocusInView } from './keep-in-view.ts';
-	import { openLayer } from './layers.ts';
 	import { portal } from './portal.ts';
+	import { openWindow } from './window.ts';
 
 	interface Props {
 		open?: boolean;
@@ -89,37 +87,17 @@
 		const el = element;
 		const layer = overlay;
 		if (!open || !el || !layer) return;
-		return untrack(() => {
-			const closed = openLayer({
+		return untrack(() =>
+			openWindow({
 				kind: 'dialog',
 				element: el,
+				backdrop: layer,
 				dismiss,
 				replace: forceClose,
 				blocking: () => blocking,
 				over
-			});
-			// A click that starts and ends on the dimmed page closes; a text
-			// selection dragged out of the dialog does not
-			let downOnPage = false;
-			const down = (e: PointerEvent) => (downOnPage = e.target === layer);
-			const click = (e: MouseEvent) => {
-				if (downOnPage && e.target === layer) dismiss();
-				downOnPage = false;
-			};
-			const key = (e: KeyboardEvent) => trapTab(el, e);
-			layer.addEventListener('pointerdown', down);
-			layer.addEventListener('click', click);
-			el.addEventListener('keydown', key);
-			focusInitial(el);
-			const unkeep = keepFocusInView(el);
-			return () => {
-				unkeep();
-				layer.removeEventListener('pointerdown', down);
-				layer.removeEventListener('click', click);
-				el.removeEventListener('keydown', key);
-				closed();
-			};
-		});
+			})
+		);
 	});
 </script>
 

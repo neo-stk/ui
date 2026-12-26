@@ -92,8 +92,7 @@ describe('Chart', () => {
 			yMax: 100
 		});
 		await user.click(screen.getByText('Show the numbers'));
-		const region = screen.getByRole('region', { name: 'Devices online as a table' });
-		const table = within(region).getByRole('table');
+		const table = screen.getByRole('table', { name: 'Devices online as a table' });
 		expect(
 			within(table)
 				.getAllByRole('columnheader')

@@ -8,7 +8,6 @@
  *
  * Icons are drawn by the Icon component (src/lib/ui/Icon.svelte), directly
  * or through the icon props of Button, IconButton, MenuItem and the rest.
- * Names that only arrive as data at run time go in EXTRA_ICONS.
  *
  * A name counts where it is written as a quoted literal in an icon place.
  * "Named like icon" means an identifier with icon, Icon or ICON in it
@@ -26,8 +25,7 @@
  * In code, every quoted name counts except the ones it is compared with,
  * translation keys and object keys, so
  * `choice === 'light' ? 'light_mode' : 'dark_mode'` gives light_mode and dark_mode.
- * So keep icon names in places named like icon; a name that only arrives
- * as data at run time goes in EXTRA_ICONS.
+ * So keep icon names in places named like icon.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,9 +37,6 @@ const UI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCAN_ROOTS = ['src/lib', 'src/routes'];
 const SCAN_EXTS = new Set(['.js', '.mjs', '.ts', '.svelte', '.html', '.css']);
 const SKIP_DIRS = new Set(['node_modules', '.git', 'coverage', 'vendor', 'generated', 'tests', 'data']);
-
-/** Names that only arrive as data at run time (none yet) */
-export const EXTRA_ICONS: readonly string[] = [];
 
 const NAME = /^[a-z][a-z0-9_]{1,48}$/;
 const ICONISH = String.raw`[\w$]*?(?<![Ff]av|FAV)(?:icon|Icon|ICON)[\w$]*`;
@@ -389,7 +384,6 @@ export function collectCandidateIcons(): Map<string, Set<string>> {
 		if (!files) icons.set(name, (files = new Set()));
 		files.add(where);
 	};
-	for (const name of EXTRA_ICONS) add(name, '(EXTRA_ICONS)');
 	for (const root of SCAN_ROOTS) {
 		const dir = path.join(UI, root);
 		if (!fs.existsSync(dir)) continue;

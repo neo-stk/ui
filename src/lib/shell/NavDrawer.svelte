@@ -13,8 +13,7 @@
 	import { t } from '#lib/i18n/i18n.svelte.ts';
 	import { host } from '#lib/kit/host.ts';
 	import { link } from '#lib/nav.ts';
-	import { focusables, trapTab } from '#lib/ui/focus.ts';
-	import { openLayer } from '#lib/ui/layers.ts';
+	import { openPanel } from '#lib/ui/panel.ts';
 	import { portal } from '#lib/ui/portal.ts';
 	import RailIcon from './RailIcon.svelte';
 	import type { NavArea, NavEntry } from './nav-model.ts';
@@ -26,21 +25,10 @@
 		area: NavArea | null;
 		activeAreaId: string | null;
 		activeEntryId: string | null;
-		/** Where focus goes when the drawer closes (the menu button) */
-		opener?: HTMLElement | null;
 		foot?: Snippet;
 	}
 
-	let {
-		open = $bindable(false),
-		id,
-		areas,
-		area,
-		activeAreaId,
-		activeEntryId,
-		opener = null,
-		foot
-	}: Props = $props();
+	let { open = $bindable(false), id, areas, area, activeAreaId, activeEntryId, foot }: Props = $props();
 
 	let drawer = $state<HTMLElement | null>(null);
 	const siteName = $derived(host().serverName() || host().appName());
@@ -56,27 +44,7 @@
 	$effect(() => {
 		const el = drawer;
 		if (!open || !el) return;
-		return untrack(() => {
-			const back = opener ?? (document.activeElement as HTMLElement | null);
-			const closed = openLayer({
-				kind: 'sheet',
-				element: el,
-				dismiss: close,
-				replace: close,
-				blocking: () => false
-			});
-			const onKey = (e: KeyboardEvent) => trapTab(el, e);
-			el.addEventListener('keydown', onKey);
-			const frame = requestAnimationFrame(() => focusables(el)[0]?.focus({ preventScroll: true }));
-			document.body.style.overflow = 'hidden';
-			return () => {
-				cancelAnimationFrame(frame);
-				el.removeEventListener('keydown', onKey);
-				document.body.style.overflow = '';
-				closed();
-				back?.focus({ preventScroll: true });
-			};
-		});
+		return untrack(() => openPanel(el, close));
 	});
 </script>
 

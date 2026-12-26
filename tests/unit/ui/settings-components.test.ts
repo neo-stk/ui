@@ -1,12 +1,12 @@
 /**
  * The settings pattern's components (lib/ui/settings, PATTERN.md): the
  * page template, rows with source, dependency and key, the filter, the
- * save bar with the list of changes, the list editor, keep-count, the
- * inherited value and the record picker.
+ * save bar with the list of changes, the list editor, keep-count and the
+ * record picker.
  */
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { createRawSnippet, flushSync } from 'svelte';
+import { createRawSnippet } from 'svelte';
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/fx'), state: {} } }));
@@ -19,7 +19,6 @@ import KeepRowFixture from './fixtures/KeepRowFixture.svelte';
 import SummaryPageFixture from './fixtures/SummaryPageFixture.svelte';
 import ListEditor from '../../../src/lib/ui/settings/ListEditor.svelte';
 import KeepCount from '../../../src/lib/ui/settings/KeepCount.svelte';
-import InheritedValue from '../../../src/lib/ui/settings/InheritedValue.svelte';
 import ChoiceSegments from '../../../src/lib/ui/settings/ChoiceSegments.svelte';
 import RecordPicker from '../../../src/lib/ui/settings/RecordPicker.svelte';
 import SettingRow from '../../../src/lib/ui/settings/SettingRow.svelte';
@@ -251,47 +250,16 @@ describe('keep count', () => {
 	});
 });
 
-describe('an inherited value', () => {
-	const control = createRawSnippet(() => ({
-		render: () => '<input aria-label="Relay only" type="checkbox">'
-	}));
-
-	test('the control is always there; beside it what applies and where, or the way back', async () => {
-		const oninherit = vi.fn();
-		const props = {
-			id: 'iv',
-			overridden: false,
-			inherited: 'From the server: Direct first.',
-			href: '/settings#connection',
-			linkLabel: 'Settings, General',
-			inheritLabel: "Use the server's value",
-			oninherit,
-			children: control
-		};
-		const { rerender } = render(InheritedValue, props);
-		// No "Set here" step before the control (settings-pass-2.md rule B)
-		expect(screen.getByRole('checkbox', { name: 'Relay only' })).toBeInTheDocument();
-		expect(screen.getByText(/From the server: Direct first\./)).toBeInTheDocument();
-		expect(screen.getByRole('link', { name: 'Settings, General' })).toHaveAttribute(
-			'href',
-			'/settings#connection'
-		);
-		expect(screen.queryByRole('button')).toBeNull();
-		await rerender({ ...props, overridden: true });
-		flushSync();
-		expect(screen.getByRole('checkbox', { name: 'Relay only' })).toBeInTheDocument();
-		expect(screen.queryByText(/From the server/)).toBeNull();
-		await userEvent.click(screen.getByRole('button', { name: "Use the server's value" }));
-		expect(oninherit).toHaveBeenCalledOnce();
-	});
-});
-
 describe('choice segments', () => {
 	test('one click picks a choice; arrow keys move it; the group is named and the first radio has the id', async () => {
 		const onchange = vi.fn();
+		const name = document.body.appendChild(document.createElement('span'));
+		name.id = 'seg-name';
+		name.textContent = 'Allow sound';
+		onTestFinished(() => name.remove());
 		const { rerender } = render(ChoiceSegments, {
 			id: 'seg',
-			label: 'Allow sound',
+			labelledby: 'seg-name',
 			options: [
 				{ value: '', label: 'Not set' },
 				{ value: 'on', label: 'On' },

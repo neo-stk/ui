@@ -200,16 +200,6 @@ export function navHasHref(nav: readonly NavArea[], href: string): boolean {
 	return false;
 }
 
-/** Breadcrumb trail for the document title and assistive labels */
-export function breadcrumb(match: NavMatch, title?: string | null): string[] {
-	const out: string[] = [];
-	if (match.area) out.push(match.area.text);
-	if (match.entry && out.at(-1) !== match.entry.text) out.push(match.entry.text);
-	const leaf = title || match.tab?.text;
-	if (leaf && out.at(-1) !== leaf) out.push(leaf);
-	return out;
-}
-
 /** Every entry and tab with its area and entry context, for global search (Ctrl+K) */
 export interface SearchPage {
 	text: string;

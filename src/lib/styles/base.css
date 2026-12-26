@@ -1,8 +1,6 @@
 /* Base: reset, type, links, focus and the page column. The product loads its fonts (@font-face). */
 
 .material-icons,
-.material-icons-outlined,
-.material-icons-round,
 .material-symbols-outlined {
 	font-family: 'Material Symbols Outlined';
 	font-weight: normal;
@@ -196,12 +194,6 @@ hr {
 .text-danger {
 	color: var(--danger);
 }
-.text-success {
-	color: var(--success);
-}
-.text-warning {
-	color: var(--warning);
-}
 
 /* ── Selects ──
    Every single-line select has the console's field frame and a chevron of
@@ -306,6 +298,40 @@ input[type='radio']:disabled {
 }
 input[type='radio']:disabled:checked {
 	background: radial-gradient(circle, var(--text-muted) 0 40%, transparent 45%);
+}
+
+/* ── A button with a popup under it (MenuButton, ColumnChooser) ──
+   Inline controls sit on the middle of the line, whether or not a button
+   starts with an icon. */
+.menu-anchor {
+	position: relative;
+	display: inline-flex;
+	vertical-align: middle;
+}
+.menu-anchor .btn-caret {
+	margin-inline-end: -4px;
+	font-size: 18px;
+}
+
+/* ── Widths of a field ── (the width prop of Input, Select and Textarea) */
+:is(.form-input, .form-select).is-short {
+	max-width: 12ch;
+}
+:is(.form-input, .form-select).is-medium {
+	max-width: 28ch;
+}
+:is(.form-input, .form-select).is-host {
+	max-width: 40ch;
+}
+/* In a dialog or a sheet, and on a phone, a field is as wide as its row:
+   only numbers and ports stay short */
+:is(.modal, .sheet) :is(.form-input, .form-select):is(.is-medium, .is-host) {
+	max-width: none;
+}
+@media (max-width: 640px) {
+	:is(.form-input, .form-select):is(.is-medium, .is-host) {
+		max-width: none;
+	}
 }
 
 /* ── Page column ──

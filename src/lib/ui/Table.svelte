@@ -14,7 +14,7 @@
   long table has not rendered yet.
 
   Long tables (more than virtualThreshold rows) render only the rows in
-  view plus `overscan` above and below, with a spacer row on each side so
+  view plus some above and below, with a spacer row on each side so
   the native table layout, the sticky header and the column widths stay.
   All rows have the height of the first rendered ones (measured, then
   re-measured when the table's width changes). aria-rowcount on the table
@@ -22,7 +22,7 @@
   Pass rows as $state.raw: the table never needs them deeply reactive.
 
   Scrolling: `height` gives the table its own scroll box (both directions,
-  the header sticks inside it). Without it the table follows `scroller` or
+  the header sticks inside it). Without it the table follows
   the nearest scrolling ancestor (or the window). The header sticks against
   that only with scrollX={false}, because a box that scrolls sideways is
   also the box a sticky header sticks to.
@@ -77,11 +77,6 @@
 		emptyActions?: Snippet;
 		/** Above this many rows only the rows in view are rendered */
 		virtualThreshold?: number;
-		overscan?: number;
-		/** Row height in px for a virtual table; measured when not given */
-		rowHeight?: number;
-		/** The element that scrolls the table, when not the nearest scrolling ancestor */
-		scroller?: HTMLElement | null;
 		/** Max height of the table's own scroll box (a CSS length) */
 		height?: string;
 		/** The box scrolls sideways when the table is wider than it */
@@ -109,9 +104,6 @@
 		emptyText = '',
 		emptyActions,
 		virtualThreshold = 200,
-		overscan = 10,
-		rowHeight,
-		scroller = null,
 		height,
 		scrollX = true,
 		class: cls = ''
@@ -119,6 +111,8 @@
 
 	const captionId = $props.id();
 
+	/** Rows a long table renders above and below the ones in view */
+	const OVERSCAN = 10;
 	/** Placeholder rows while the first rows load */
 	const SKELETON_ROWS = 5;
 	const SKELETON_WIDTHS = [70, 45, 58, 36, 52];
@@ -193,7 +187,7 @@
 	const virtual = $derived(sorted.length > virtualThreshold);
 	let measuredRowH = $state(0);
 	let cssRowH = $state(44);
-	const rowH = $derived(rowHeight ?? (measuredRowH || cssRowH));
+	const rowH = $derived(measuredRowH || cssRowH);
 	/** The rendered range; null until the first measurement */
 	let win = $state.raw<{ start: number; end: number } | null>(null);
 
@@ -207,7 +201,7 @@
 				viewportHeight: typeof window === 'undefined' ? 800 : window.innerHeight,
 				rowHeight: rowH,
 				count,
-				overscan
+				overscan: OVERSCAN
 			});
 		const end = Math.min(count, w.end);
 		const start = Math.min(w.start, end);
@@ -223,7 +217,6 @@
 
 	function findScroller(): ScrollTarget {
 		if (height && box) return box;
-		if (scroller) return scroller;
 		for (
 			let el = box?.parentElement;
 			el && el !== document.body && el !== document.documentElement;
@@ -249,14 +242,14 @@
 			viewportHeight: viewH,
 			rowHeight: rowH,
 			count: sorted.length,
-			overscan
+			overscan: OVERSCAN
 		});
 		if (!win || r.start !== win.start || r.end !== win.end) win = { start: r.start, end: r.end };
 	}
 
 	/** Average height of the rendered rows */
 	function measure() {
-		if (!virtual || !tbody || rowHeight) return;
+		if (!virtual || !tbody) return;
 		const rendered = tbody.querySelectorAll<HTMLElement>('tr[data-index]');
 		const first = rendered[0];
 		const last = rendered[rendered.length - 1];
@@ -303,7 +296,6 @@
 	$effect(() => {
 		void sorted;
 		void rowH;
-		void overscan;
 		if (!virtual) return;
 		untrack(update);
 	});
@@ -395,7 +387,7 @@
 		if (index < 0 || index >= sorted.length || !tbody) return;
 		const find = () => tbody?.querySelector<HTMLElement>(`tr[data-index="${index}"] .row-open`);
 		if (!find() && virtual) {
-			win = { start: Math.max(0, index - overscan), end: Math.min(sorted.length, index + overscan + 1) };
+			win = { start: Math.max(0, index - OVERSCAN), end: Math.min(sorted.length, index + OVERSCAN + 1) };
 			await tick();
 		}
 		find()?.focus();

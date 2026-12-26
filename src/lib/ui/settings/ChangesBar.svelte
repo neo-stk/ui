@@ -29,11 +29,12 @@
 		saveLabel?: string;
 		/** One sentence saying when saved changes take effect */
 		applies?: string;
-		/** Changes listed before "Show all" */
-		visible?: number;
 	}
 
-	let { draft, onsave, saveLabel, applies, visible = 3 }: Props = $props();
+	let { draft, onsave, saveLabel, applies }: Props = $props();
+
+	/** Changes listed before "Show all" */
+	const LISTED = 3;
 
 	const section = useSection();
 	/* A part of a section: the section's own bar shows its changes */
@@ -47,7 +48,7 @@
 	let open = $state(false);
 	const changes = $derived(draft.changes);
 	const show = $derived(!delegated && (changes.length > 0 || draft.busy || !!draft.error));
-	const listed = $derived(open ? changes : changes.slice(0, visible));
+	const listed = $derived(open ? changes : changes.slice(0, LISTED));
 	const count = $derived(
 		changes.length === 1
 			? tf('settings_ui.one_change', '1 unsaved change')
@@ -107,7 +108,7 @@
 						<li><span class="change-name">{c.label}:</span> {c.from} → {c.to}</li>
 					{/each}
 				</ul>
-				{#if changes.length > visible}
+				{#if changes.length > LISTED}
 					<Button variant="link" size="sm" aria-expanded={open} onclick={() => (open = !open)}
 						>{open
 							? tf('settings_ui.show_fewer', 'Show fewer')

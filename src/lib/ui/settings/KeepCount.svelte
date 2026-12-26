@@ -17,11 +17,8 @@
 		onchange: (value: { all: boolean; count: number }) => void;
 		allLabel: string;
 		countLabel: string;
-		min?: number;
-		max?: number;
 		/** Why the number is refused; '' when fine */
 		error?: string;
-		disabled?: boolean;
 		describedby?: string;
 		/** The id of the name of the pair (a SettingRow's `labelledby`) */
 		labelledby?: string;
@@ -34,10 +31,7 @@
 		onchange,
 		allLabel,
 		countLabel,
-		min = 1,
-		max = 1000,
 		error = '',
-		disabled = false,
 		describedby,
 		labelledby
 	}: Props = $props();
@@ -48,7 +42,6 @@
 		id={`${id}-all`}
 		label={allLabel}
 		checked={all}
-		{disabled}
 		onchange={(e) => onchange({ all: (e.currentTarget as HTMLInputElement).checked, count })}
 	/>
 	{#if !all}
@@ -58,11 +51,10 @@
 				id={`${id}-count`}
 				type="number"
 				width="short"
-				{min}
-				{max}
+				min={1}
+				max={1000}
 				step="1"
 				value={count}
-				{disabled}
 				invalid={!!error}
 				describedby={error ? `${id}-error` : undefined}
 				oninput={(e) => onchange({ all, count: Number((e.currentTarget as HTMLInputElement).value) })}
