@@ -251,6 +251,10 @@ export function isSearchShortcut(
 	return !el?.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
 }
 
+/** Whether this is a Mac or another Apple device, for the shortcut shown */
+export const isMac =
+	typeof navigator !== 'undefined' && /Mac|iP(hone|ad|od)/.test(navigator.platform || navigator.userAgent);
+
 /**
  * The shortcut shown in the search field: "⌘ K" on a Mac, else Ctrl as the
  * keyboard of the console language names it ("Strg K" in German)

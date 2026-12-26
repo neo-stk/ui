@@ -17,7 +17,7 @@
 	import AccountMenu from './AccountMenu.svelte';
 	import NotificationsMenu, { type NotificationFeed } from './NotificationsMenu.svelte';
 	import RailIcon from './RailIcon.svelte';
-	import { shortcutHint } from './search.ts';
+	import { isMac, shortcutHint } from './search.ts';
 
 	interface Props {
 		onsearch: () => void;
@@ -49,8 +49,6 @@
 	const appName = $derived(host().appName());
 	const railLogo = $derived(host().railLogo(theme.shown === 'dark'));
 
-	const isMac =
-		typeof navigator !== 'undefined' && /Mac|iP(hone|ad|od)/.test(navigator.platform || navigator.userAgent);
 	const kbdParts = $derived(shortcutHint(i18n.lang, isMac).split(' '));
 </script>
 
