@@ -118,8 +118,10 @@
 				class="sheet-footer-start"
 				variant="danger-quiet"
 				onclick={() => {
+					// r follows open, so the row is read before the sheet closes
+					const row = r;
 					open = null;
-					void remove(r);
+					void remove(row);
 				}}>{spec.deleteWord}…</Button
 			>
 			<Button onclick={() => (open = null)}>Close</Button>
