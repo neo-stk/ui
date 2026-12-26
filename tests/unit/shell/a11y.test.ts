@@ -153,6 +153,14 @@ describe('saving a change', () => {
 		expect(announcer.polite).not.toBe('accessibility.saved');
 		error.mockRestore();
 	});
+
+	test('two quick changes that are both refused both go back', async () => {
+		applyAccountA11y(null);
+		sample.calls.saveA11y.mockRejectedValueOnce(new Error('no')).mockRejectedValueOnce(new Error('no'));
+		await Promise.all([setA11y('underlineLinks', true), setA11y('readableFont', true)]);
+		expect(a11y.settings).toEqual(DEFAULTS);
+		expect(JSON.parse(localStorage.getItem(PREF.a11y)!)).toEqual(DEFAULTS);
+	});
 });
 
 describe('after sign-in', () => {

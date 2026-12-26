@@ -175,6 +175,10 @@ export function leaveAccountA11y(): void {
 let queue: Promise<unknown> = Promise.resolve();
 /** Counts the changes, so a refused one goes back only when no later one came */
 let changes = 0;
+/** Changes whose save has not ended */
+let pending = 0;
+/** The settings as last saved: what a refused change goes back to, without the refused ones before it */
+let saved: A11ySettings = { ...DEFAULTS };
 
 /**
  * Change one setting: it applies at once, is saved (for the account when
@@ -185,17 +189,21 @@ export function setA11y<K extends keyof A11ySettings>(key: K, value: A11ySetting
 	const before = $state.snapshot(a11y.settings);
 	const next = sanitize({ ...before, [key]: value });
 	const mine = ++changes;
+	if (pending++ === 0) saved = before;
 	keep(next);
 	const run = async (): Promise<boolean> => {
 		if (a11y.account) {
 			try {
 				await host().saveA11y(next);
 			} catch {
-				if (changes === mine) keep(before);
+				pending--;
+				if (changes === mine) keep(saved);
 				toast.error(t('accessibility.save_failed'));
 				return false;
 			}
 		}
+		pending--;
+		saved = next;
 		announce(t('accessibility.saved'));
 		return true;
 	};
