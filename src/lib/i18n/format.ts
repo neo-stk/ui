@@ -433,6 +433,15 @@ function zoneOffsetMs(at: number, zone: string): number {
 	);
 }
 
+/** The instant the zone's wall clock shows `wall` (written as if in UTC); a time the clocks skip is the hour after */
+function wallInstant(wall: number, zone: string): number {
+	const first = wall - zoneOffsetMs(wall, zone);
+	// Across a change of the clock the offset at the result can differ
+	const at = wall - zoneOffsetMs(first, zone);
+	const skipped = at + zoneOffsetMs(at, zone) !== wall;
+	return skipped ? Math.max(first, at) : at;
+}
+
 /**
  * The instant a calendar day "YYYY-MM-DD" starts (or the given hour of it
  * starts) in the zone it is shown in: the reader's unless timeZone or
@@ -443,11 +452,7 @@ export function dayStart(day: string, o: ZoneOptions & { hour?: number } = {}): 
 	if (!m) return null;
 	const zone = zoneOf(o).zone;
 	const wall = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), o.hour ?? 0);
-	let at = wall - zoneOffsetMs(wall, zone);
-	// Across a change of the clock the offset at the result can differ
-	const again = wall - zoneOffsetMs(at, zone);
-	if (again !== at) at = again;
-	return new Date(at);
+	return new Date(wallInstant(wall, zone));
 }
 
 /**
@@ -463,8 +468,7 @@ export function wallClockInstant(local: string, zone = ''): number | null {
 	const [y, mo, d, h, mi] = m.slice(1).map(Number) as [number, number, number, number, number];
 	const wall = Date.UTC(y, mo - 1, d, h, mi);
 	if (Number.isNaN(wall)) return null;
-	const first = wall - zoneOffsetMs(wall, z);
-	return wall - zoneOffsetMs(first, z);
+	return wallInstant(wall, z);
 }
 
 /** An instant as the wall clock in zone (the reader's when empty), the way a datetime-local field takes it */
