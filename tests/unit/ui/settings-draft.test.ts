@@ -108,6 +108,13 @@ describe('SettingsDraft', () => {
 			to: '10.0.0.0/8, 192.168.0.0/16'
 		});
 	});
+	test('resetting every field after a failed save clears the error', async () => {
+		const d = draft();
+		d.set('keep', 7);
+		await d.save(() => Promise.reject(new Error('The server did not answer.')));
+		d.reset('keep');
+		expect(d.error).toBe('');
+	});
 	test('commit takes the current values of some fields as saved and keeps the rest as changes', () => {
 		const d = draft();
 		d.set('keep', 7);

@@ -112,6 +112,7 @@ export class SettingsDraft<T extends Values = Values> {
 
 	reset(field: string): void {
 		(this.values as Values)[field] = copy(this.loaded[field]);
+		this.error = '';
 	}
 
 	/** Take the current values of these fields (all when none are named) as the saved ones */
