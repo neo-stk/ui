@@ -1,28 +1,16 @@
 /**
- * The playground's Material Symbols subset (static/fonts) has a glyph for
- * every icon the kit and the playground draw. A name missing from the font
- * shows as its letters. scripts/icon-names.ts finds the names (also the
- * ones picked at run time), scripts/update-material-symbols.ts builds the
- * font from them. The first block checks that the scan reads the ways
- * icon names are written; the last test checks the font against the scan.
+ * scripts/icon-names.ts finds the icon names the kit and the playground
+ * draw (also the ones picked at run time), for the playground's Material
+ * Symbols subset. The first block checks that the scan reads the ways icon
+ * names are written, the second what it finds in the kit;
+ * icon-font.test.ts checks the font against the scan.
  */
-import fs from 'node:fs';
-import path from 'node:path';
 import { ICONS } from '#lib/util/display.ts';
 import { collectCandidateIcons, iconNamesIn, readMeanings } from '../../scripts/icon-names.ts';
 
-const root = path.resolve(__dirname, '../..');
-
-function subset(): Set<string> {
-	const text = fs.readFileSync(path.join(root, 'static/fonts/MATERIAL_SYMBOLS_VERSION.txt'), 'utf8');
-	const lines = text.split(/\r?\n/);
-	const list = lines[lines.indexOf('Icons (alphabetical):') + 1] ?? '';
-	return new Set(list.split(',').filter(Boolean));
-}
-
 const scan = (text: string, file = 'src/lib/Example.svelte') => iconNamesIn(text, file).sort();
 
-/** The whole scan, read once in the beforeAll of the font tests */
+/** The whole scan, read once in the beforeAll below */
 let scanned: Map<string, Set<string>>;
 
 describe('icon name scan', () => {
@@ -81,41 +69,9 @@ describe('icon name scan', () => {
 		]);
 	});
 
-	test('reads the file sheet of the remote viewer client', () => {
-		const text = `
-    static getFileIcon(entry) {
-        if (entry.isDir) {
-            if (entry.entryType === 3) return 'storage'; // Drive
-            return 'folder';
-        }
-        const imageExts = ['jpg', 'png', 'gif'];
-        if (imageExts.includes(ext)) return 'image';
-        return 'insert_drive_file';
-    }
-        function addItem(label, icon, action) {
-            btn.innerHTML = '<span class="material-icons">' + icon + '</span><span>' + escapeHtml(label) + '</span>';
-        }
-        addItem(t('remote.file_rename', 'Rename'), 'drive_file_rename_outline', function () {});
-        addItem(t('actions.delete', 'Delete'), 'delete_outline', function () {});
-        row.innerHTML = '<span class="material-icons ft-row-icon">' + (entry.isDir ? 'folder_open' : 'description') + '</span>';
-        var icon = meta.type === 'upload' ? 'upload' : 'download';
-        if (meta.isFolder) icon = meta.type === 'upload' ? 'drive_folder_upload' : 'folder_zip';
-        if (meta.phase === 'pending') icon = 'hourglass_empty';`;
-		expect(scan(text, 'src/lib/remote/client/file-modal.ts')).toEqual([
-			'delete_outline',
-			'description',
-			'download',
-			'drive_file_rename_outline',
-			'drive_folder_upload',
-			'folder',
-			'folder_open',
-			'folder_zip',
-			'hourglass_empty',
-			'image',
-			'insert_drive_file',
-			'storage',
-			'upload'
-		]);
+	test('reads an icon span built in a string', () => {
+		const text = `row.innerHTML = '<span class="material-icons">' + (e.dir ? 'folder_open' : 'description') + '</span>';`;
+		expect(scan(text, 'src/lib/example.ts')).toEqual(['description', 'folder_open']);
 	});
 
 	test('reads what is passed for a parameter the body draws as an icon, like the chat list', () => {
@@ -164,17 +120,12 @@ describe('icon name scan', () => {
 	});
 });
 
-describe('icon font subset', () => {
+describe('the scan of the kit', () => {
 	// The scan reads every file under src. On a slow disk that takes longer
 	// than a test's 5 seconds, so it runs once here with its own limit.
 	beforeAll(() => {
 		scanned = collectCandidateIcons();
 	}, 120_000);
-
-	test('the subset list is readable', () => {
-		expect(subset().size).toBeGreaterThan(40);
-		expect(subset().has('close')).toBe(true);
-	});
 
 	test('the scan turns meanings into glyphs with the same table as the Icon component', () => {
 		expect(readMeanings()).toEqual(ICONS);
@@ -184,13 +135,5 @@ describe('icon font subset', () => {
 		const files = new Set([...scanned.values()].flatMap((f) => [...f]));
 		expect(files).toContain('src/lib/shell/AccountMenu.svelte');
 		expect(files).toContain('src/lib/ui/Notice.svelte');
-	});
-
-	test('has a glyph for every icon the kit and the playground draw', () => {
-		const have = subset();
-		const missing: Record<string, string[]> = {};
-		for (const [name, files] of scanned) if (!have.has(name)) missing[name] = [...files];
-		// Run `node scripts/update-material-symbols.ts` when this fails
-		expect(missing).toEqual({});
 	});
 });
