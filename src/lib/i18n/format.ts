@@ -55,20 +55,30 @@ export const LANGUAGE_FORMATS: Readonly<Record<string, string>> = {
 	'zh-TW': 'zh-TW'
 };
 
+/**
+ * What the map holds for the key, made on the first call. Building an Intl
+ * formatter is slow next to using one, and a long list formats thousands
+ * of values: the maps here keep one per locale and options.
+ */
+function cached<V>(map: Map<string, V>, key: string, make: () => V): V {
+	const kept = map.get(key);
+	if (kept !== undefined) return kept;
+	const made = make();
+	map.set(key, made);
+	return made;
+}
+
 const supportedTags = new Map<string, boolean>();
 
 /** Whether the browser formats for the tag (asked once per tag) */
 function supported(tag: string): boolean {
-	let ok = supportedTags.get(tag);
-	if (ok === undefined) {
+	return cached(supportedTags, tag, () => {
 		try {
-			ok = Intl.DateTimeFormat.supportedLocalesOf([tag]).length > 0;
+			return Intl.DateTimeFormat.supportedLocalesOf([tag]).length > 0;
 		} catch {
-			ok = false;
+			return false;
 		}
-		supportedTags.set(tag, ok);
-	}
-	return ok;
+	});
 }
 
 /** Whether a language tag names a region ("en-US", "zh-Hant-TW"; not "en", "zh-Hant") */
@@ -136,17 +146,14 @@ const zoneOk = new Map<string, boolean>();
 
 /** Whether the browser knows the zone (an IANA name such as Europe/Berlin) */
 export function knownZone(zone: string): boolean {
-	let ok = zoneOk.get(zone);
-	if (ok === undefined) {
+	return cached(zoneOk, zone, () => {
 		try {
 			new Intl.DateTimeFormat('en', { timeZone: zone });
-			ok = true;
+			return true;
 		} catch {
-			ok = false;
+			return false;
 		}
-		zoneOk.set(zone, ok);
-	}
-	return ok;
+	});
 }
 
 /** The browser's own time zone, '' when it doesn't say */
@@ -212,18 +219,11 @@ export function parseDate(value: unknown): Date | null {
 	return date;
 }
 
-/* Building an Intl formatter is slow next to using one, and a long list
-   formats thousands of values: keep one per locale and options. */
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
 function dateFormat(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
 	const key = `${locale}|${JSON.stringify(options)}`;
-	let fmt = dateFormats.get(key);
-	if (!fmt) {
-		fmt = new Intl.DateTimeFormat(locale, options);
-		dateFormats.set(key, fmt);
-	}
-	return fmt;
+	return cached(dateFormats, key, () => new Intl.DateTimeFormat(locale, options));
 }
 
 /** Options of the reader's clock: the hour cycle when Clock is not automatic */
@@ -520,12 +520,10 @@ export function formatRelative(
 	const [count, unit]: [number, Intl.RelativeTimeFormatUnit] =
 		minutes < 60 ? [minutes, 'minute'] : hours < 24 ? [hours, 'hour'] : [days, 'day'];
 	const locale = o.locale ?? textLocale();
-	let fmt = relativeFormats.get(locale);
-	if (!fmt) {
-		fmt = new Intl.RelativeTimeFormat(locale, { style: 'long' });
-		relativeFormats.set(locale, fmt);
-	}
-	return fmt.format(ago > 0 ? -count : count, unit);
+	return cached(relativeFormats, locale, () => new Intl.RelativeTimeFormat(locale, { style: 'long' })).format(
+		ago > 0 ? -count : count,
+		unit
+	);
 }
 
 /* ── Time zones ────────────────────────────────────────────────────── */
@@ -589,12 +587,7 @@ function isBlank(value: unknown): boolean {
 
 function numberFormat(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
 	const key = `${locale}|${JSON.stringify(options)}`;
-	let fmt = numberFormats.get(key);
-	if (!fmt) {
-		fmt = new Intl.NumberFormat(locale, options);
-		numberFormats.set(key, fmt);
-	}
-	return fmt;
+	return cached(numberFormats, key, () => new Intl.NumberFormat(locale, options));
 }
 
 /** A number in the reader's format: "12,345.5" (en), "12.345,5" (de); '' for no number */
@@ -947,16 +940,13 @@ export function collatorFor(
 	o: { numeric?: boolean } = { numeric: true }
 ): Intl.Collator {
 	const key = `${language}|${o.numeric ? 1 : 0}`;
-	let c = collators.get(key);
-	if (!c) {
+	return cached(collators, key, () => {
 		try {
-			c = new Intl.Collator(language || undefined, { numeric: !!o.numeric });
+			return new Intl.Collator(language || undefined, { numeric: !!o.numeric });
 		} catch {
-			c = new Intl.Collator(undefined, { numeric: !!o.numeric });
+			return new Intl.Collator(undefined, { numeric: !!o.numeric });
 		}
-		collators.set(key, c);
-	}
-	return c;
+	});
 }
 
 /** Compares text for sorting in the console language (collatorFor) */
@@ -970,13 +960,11 @@ const listFormats = new Map<string, Intl.ListFormat>();
 export function formatList(items: readonly string[], options: { type?: 'and' | 'or' } = {}): string {
 	const locale = formatLocale();
 	const type = options.type === 'or' ? 'disjunction' : 'conjunction';
-	const key = `${locale}|${type}`;
-	let fmt = listFormats.get(key);
-	if (!fmt) {
-		fmt = new Intl.ListFormat(locale, { type, style: 'long' });
-		listFormats.set(key, fmt);
-	}
-	return fmt.format(items);
+	return cached(
+		listFormats,
+		`${locale}|${type}`,
+		() => new Intl.ListFormat(locale, { type, style: 'long' })
+	).format(items);
 }
 
 /** The locale of words of the console: its language, in the Formats locale's variant when that speaks it */
@@ -994,13 +982,11 @@ function wordsLocale(): string {
  */
 export function formatWords(items: readonly string[]): string {
 	const locale = wordsLocale();
-	const key = `${locale}|words`;
-	let fmt = listFormats.get(key);
-	if (!fmt) {
-		fmt = new Intl.ListFormat(locale, { type: 'conjunction', style: 'long' });
-		listFormats.set(key, fmt);
-	}
-	return fmt.format(items);
+	return cached(
+		listFormats,
+		`${locale}|words`,
+		() => new Intl.ListFormat(locale, { type: 'conjunction', style: 'long' })
+	).format(items);
 }
 
 const nameFormats = new Map<string, Intl.DisplayNames | null>();
@@ -1008,16 +994,13 @@ const nameFormats = new Map<string, Intl.DisplayNames | null>();
 /** Intl's names of languages, regions or currencies in the console language; null where the browser has none */
 function displayNames(type: 'language' | 'region' | 'currency'): Intl.DisplayNames | null {
 	const key = `${i18n.lang}|${type}`;
-	if (!nameFormats.has(key)) {
-		let names: Intl.DisplayNames | null;
+	return cached(nameFormats, key, () => {
 		try {
-			names = new Intl.DisplayNames([i18n.lang, 'en'], { type });
+			return new Intl.DisplayNames([i18n.lang, 'en'], { type });
 		} catch {
-			names = null;
+			return null;
 		}
-		nameFormats.set(key, names);
-	}
-	return nameFormats.get(key) ?? null;
+	});
 }
 
 /** A language's name in the console language ("Deutsch" is "German" for an English console), with a capital first letter; fallback when Intl has none */
@@ -1052,15 +1035,13 @@ const pluralRules = new Map<string, Intl.PluralRules>();
  * 'other' when the browser doesn't know the language.
  */
 export function pluralRule(count: number, language: string): Intl.LDMLPluralRule {
-	let rules = pluralRules.get(language);
-	if (!rules) {
+	const rules = cached(pluralRules, language, () => {
 		try {
-			rules = new Intl.PluralRules(language || 'en');
+			return new Intl.PluralRules(language || 'en');
 		} catch {
-			rules = new Intl.PluralRules('en');
+			return new Intl.PluralRules('en');
 		}
-		pluralRules.set(language, rules);
-	}
+	});
 	return Number.isFinite(count) ? rules.select(count) : 'other';
 }
 
