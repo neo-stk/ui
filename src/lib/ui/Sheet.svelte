@@ -41,10 +41,8 @@
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
 	import FormStatus from './FormStatus.svelte';
 	import IconButton from './IconButton.svelte';
-	import { focusInitial, trapTab } from './focus.ts';
-	import { keepFocusInView } from './keep-in-view.ts';
-	import { openLayer } from './layers.ts';
 	import { portal } from './portal.ts';
+	import { openWindow } from './window.ts';
 
 	interface Props {
 		open?: boolean;
@@ -105,34 +103,16 @@
 		const el = element;
 		const back = layer;
 		if (!open || !el || !back) return;
-		return untrack(() => {
-			const closed = openLayer({
+		return untrack(() =>
+			openWindow({
 				kind: 'sheet',
 				element: el,
+				backdrop: back,
 				dismiss,
 				replace: forceClose,
 				blocking: () => blocking
-			});
-			let downOnPage = false;
-			const down = (e: PointerEvent) => (downOnPage = e.target === back);
-			const click = (e: MouseEvent) => {
-				if (downOnPage && e.target === back) dismiss();
-				downOnPage = false;
-			};
-			const key = (e: KeyboardEvent) => trapTab(el, e);
-			back.addEventListener('pointerdown', down);
-			back.addEventListener('click', click);
-			el.addEventListener('keydown', key);
-			focusInitial(el);
-			const unkeep = keepFocusInView(el);
-			return () => {
-				unkeep();
-				back.removeEventListener('pointerdown', down);
-				back.removeEventListener('click', click);
-				el.removeEventListener('keydown', key);
-				closed();
-			};
-		});
+			})
+		);
 	});
 </script>
 
