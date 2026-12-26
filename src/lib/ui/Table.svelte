@@ -14,7 +14,7 @@
   long table has not rendered yet.
 
   Long tables (more than virtualThreshold rows) render only the rows in
-  view plus `overscan` above and below, with a spacer row on each side so
+  view plus some above and below, with a spacer row on each side so
   the native table layout, the sticky header and the column widths stay.
   All rows have the height of the first rendered ones (measured, then
   re-measured when the table's width changes). aria-rowcount on the table
@@ -77,7 +77,6 @@
 		emptyActions?: Snippet;
 		/** Above this many rows only the rows in view are rendered */
 		virtualThreshold?: number;
-		overscan?: number;
 		/** Max height of the table's own scroll box (a CSS length) */
 		height?: string;
 		/** The box scrolls sideways when the table is wider than it */
@@ -105,7 +104,6 @@
 		emptyText = '',
 		emptyActions,
 		virtualThreshold = 200,
-		overscan = 10,
 		height,
 		scrollX = true,
 		class: cls = ''
@@ -113,6 +111,8 @@
 
 	const captionId = $props.id();
 
+	/** Rows a long table renders above and below the ones in view */
+	const OVERSCAN = 10;
 	/** Placeholder rows while the first rows load */
 	const SKELETON_ROWS = 5;
 	const SKELETON_WIDTHS = [70, 45, 58, 36, 52];
@@ -201,7 +201,7 @@
 				viewportHeight: typeof window === 'undefined' ? 800 : window.innerHeight,
 				rowHeight: rowH,
 				count,
-				overscan
+				overscan: OVERSCAN
 			});
 		const end = Math.min(count, w.end);
 		const start = Math.min(w.start, end);
@@ -242,7 +242,7 @@
 			viewportHeight: viewH,
 			rowHeight: rowH,
 			count: sorted.length,
-			overscan
+			overscan: OVERSCAN
 		});
 		if (!win || r.start !== win.start || r.end !== win.end) win = { start: r.start, end: r.end };
 	}
@@ -296,7 +296,6 @@
 	$effect(() => {
 		void sorted;
 		void rowH;
-		void overscan;
 		if (!virtual) return;
 		untrack(update);
 	});
@@ -388,7 +387,7 @@
 		if (index < 0 || index >= sorted.length || !tbody) return;
 		const find = () => tbody?.querySelector<HTMLElement>(`tr[data-index="${index}"] .row-open`);
 		if (!find() && virtual) {
-			win = { start: Math.max(0, index - overscan), end: Math.min(sorted.length, index + overscan + 1) };
+			win = { start: Math.max(0, index - OVERSCAN), end: Math.min(sorted.length, index + OVERSCAN + 1) };
 			await tick();
 		}
 		find()?.focus();

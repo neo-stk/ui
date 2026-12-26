@@ -418,7 +418,7 @@ describe('Table: long lists', () => {
 	});
 
 	test('scrolling moves the window', async () => {
-		render(Table<Dev>, { ...base, rows: many(5000), columns: cols(), height: '440px', overscan: 10 });
+		render(Table<Dev>, { ...base, rows: many(5000), columns: cols(), height: '440px' });
 		const box = document.querySelector<HTMLElement>('.table-scroll')!;
 		const body = document.querySelector('tbody')!;
 		Object.defineProperty(box, 'clientHeight', { configurable: true, value: 440 });
