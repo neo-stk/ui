@@ -56,16 +56,8 @@
 	async function choose(code: string) {
 		if (busy || code === i18n.lang) return;
 		busy = true;
-		if (onchoose) {
-			try {
-				await onchoose(code);
-			} finally {
-				busy = false;
-			}
-			return;
-		}
 		try {
-			await host().chooseLanguage(code);
+			await (onchoose ? onchoose(code) : host().chooseLanguage(code));
 		} finally {
 			busy = false;
 		}
