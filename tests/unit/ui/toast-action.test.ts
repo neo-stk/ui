@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -6,6 +6,26 @@ import ToastHost from '../../../src/lib/ui/ToastHost.svelte';
 import { dismissAll, show, spokenText, toasts } from '../../../src/lib/ui/toasts.svelte.ts';
 
 afterEach(() => dismissAll());
+
+test('focus leaving a toast does not start its time while the pointer is on it', async () => {
+	vi.useFakeTimers();
+	try {
+		render(ToastHost);
+		show({ type: 'info', message: 'Copied' });
+		flushSync();
+		const toast = document.querySelector('.toast') as HTMLElement;
+		await fireEvent.pointerEnter(toast);
+		await fireEvent.focusIn(toast);
+		await fireEvent.focusOut(toast);
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(toasts.items).toHaveLength(1);
+		await fireEvent.pointerLeave(toast);
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(toasts.items).toEqual([]);
+	} finally {
+		vi.useRealTimers();
+	}
+});
 
 describe('a toast with an action', () => {
 	test('shows the action as a button that runs it and closes the toast', async () => {
