@@ -956,15 +956,13 @@ export function compareText(a: string, b: string, o: { numeric?: boolean } = {})
 
 const listFormats = new Map<string, Intl.ListFormat>();
 
+function listFormat(locale: string, type: 'conjunction' | 'disjunction'): Intl.ListFormat {
+	return cached(listFormats, `${locale}|${type}`, () => new Intl.ListFormat(locale, { type, style: 'long' }));
+}
+
 /** Words as a list: "A, B and C" (and), or "A, B or C" with type 'or' */
 export function formatList(items: readonly string[], options: { type?: 'and' | 'or' } = {}): string {
-	const locale = formatLocale();
-	const type = options.type === 'or' ? 'disjunction' : 'conjunction';
-	return cached(
-		listFormats,
-		`${locale}|${type}`,
-		() => new Intl.ListFormat(locale, { type, style: 'long' })
-	).format(items);
+	return listFormat(formatLocale(), options.type === 'or' ? 'disjunction' : 'conjunction').format(items);
 }
 
 /** The locale of words of the console: its language, in the Formats locale's variant when that speaks it */
@@ -981,12 +979,7 @@ function wordsLocale(): string {
  * not say "A, B und C".
  */
 export function formatWords(items: readonly string[]): string {
-	const locale = wordsLocale();
-	return cached(
-		listFormats,
-		`${locale}|words`,
-		() => new Intl.ListFormat(locale, { type: 'conjunction', style: 'long' })
-	).format(items);
+	return listFormat(wordsLocale(), 'conjunction').format(items);
 }
 
 const nameFormats = new Map<string, Intl.DisplayNames | null>();
