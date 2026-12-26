@@ -161,7 +161,7 @@ export class Form<T extends object> {
 			const saved = await this.#submit(values);
 			// What was sent is the new baseline; edits made while saving stay dirty
 			this.#initial = $state.snapshot(saved ?? values) as T;
-			if (saved) this.values = $state.snapshot(saved) as T;
+			if (saved) this.values = { ...($state.snapshot(saved) as T), ...this.#editedSince(values) };
 			this.status = { state: 'saved', message: this.#savedMessage ?? tf('ui_form.saved', 'Saved') };
 			return true;
 		} catch (err) {
@@ -179,6 +179,15 @@ export class Form<T extends object> {
 		} finally {
 			this.#pending = false;
 		}
+	}
+
+	/** The fields whose value is not the one that was sent: edited while saving */
+	#editedSince(sent: T): Partial<T> {
+		const now = $state.snapshot(this.values) as Record<string, unknown>;
+		const before = sent as Record<string, unknown>;
+		return Object.fromEntries(
+			Object.entries(now).filter(([field, value]) => !same(value, before[field]))
+		) as Partial<T>;
 	}
 
 	/**

@@ -434,6 +434,19 @@ describe('form helper', () => {
 		expect(form.dirty).toBe(true);
 	});
 
+	test('what the server saved does not replace a field edited meanwhile', async () => {
+		const form = createForm({
+			initial: { name: 'a', host: '' },
+			submit: async () => ({ name: 'Trunk', host: 'sip.example.com' })
+		});
+		form.values.name = 'trunk';
+		const done = form.submit();
+		form.values.name = 'trunk 2';
+		await done;
+		expect(form.values).toEqual({ name: 'trunk 2', host: 'sip.example.com' });
+		expect(form.dirty).toBe(true);
+	});
+
 	test('a server error that names a field lands on that field', async () => {
 		const form = createForm({
 			initial,
