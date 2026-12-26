@@ -31,35 +31,16 @@
 		id: string;
 		options: readonly Segment[];
 		value: string;
-		labelledby?: string;
-		label?: string;
+		labelledby: string;
 		describedby?: string;
 		disabled?: boolean;
-		invalid?: boolean;
 		onchange: (value: string) => void;
 	}
 
-	let {
-		id,
-		options,
-		value,
-		labelledby,
-		label,
-		describedby,
-		disabled = false,
-		invalid = false,
-		onchange
-	}: Props = $props();
+	let { id, options, value, labelledby, describedby, disabled = false, onchange }: Props = $props();
 </script>
 
-<div
-	class="choice-segments"
-	role="radiogroup"
-	aria-labelledby={labelledby}
-	aria-label={labelledby ? undefined : label}
-	aria-describedby={describedby}
-	aria-invalid={invalid || undefined}
->
+<div class="choice-segments" role="radiogroup" aria-labelledby={labelledby} aria-describedby={describedby}>
 	{#each options as o, i (o.value)}
 		{@const optId = i === 0 ? id : `${id}-${i}`}
 		<span class="segment">

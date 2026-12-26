@@ -36,7 +36,6 @@
 		open?: boolean;
 		describedby?: string;
 		class?: string;
-		menuClass?: string;
 		children: Snippet;
 	}
 
@@ -53,7 +52,6 @@
 		open = $bindable(false),
 		describedby,
 		class: cls = '',
-		menuClass = '',
 		children
 	}: Props = $props();
 
@@ -129,7 +127,6 @@
 		{initialFocus}
 		id={menuId}
 		labelledby={buttonId}
-		class={menuClass}
 		{onclose}
 	>
 		{@render children()}

@@ -6,16 +6,15 @@
 
   `page` (bindable, from 1) and either `pageCount` or `total` with
   `pageSize`. `onchange(page)` runs on a new page. `pageSizes` adds a
-  page-size select (bindable `pageSize`, `onpagesize(size)`).
-  `summary` is the text at the start ("Showing 1–25 of 312"); without it
-  and with `total`, it is built from pagination.showing. `label` names the
+  page-size select (bindable `pageSize`).
+  With `total`, the text at the start says "Showing 1–25 of 312". `label` names the
   page navigation; pass one per pager ("Pages of extensions"), so two pagers
   on a page are told apart.
 
   Previous and Next stay focusable at the ends (aria-disabled, not
   disabled), so the focus doesn't drop to the page when the last step
-  reaches the end. A page change is announced with the new summary, or
-  "Page 2 of 4" without one.
+  reaches the end. A page change is announced with the new text, or
+  "Page 2 of 4" without a total.
 -->
 <script lang="ts">
 	import { tf } from '#lib/i18n/i18n.svelte.ts';
@@ -30,11 +29,9 @@
 		total?: number;
 		pageSize?: number;
 		pageSizes?: number[];
-		summary?: string;
 		label?: string;
 		class?: string;
 		onchange?: (page: number) => void;
-		onpagesize?: (size: number) => void;
 	}
 
 	let {
@@ -43,11 +40,9 @@
 		total,
 		pageSize = $bindable(25),
 		pageSizes,
-		summary,
 		label,
 		class: cls = '',
-		onchange,
-		onpagesize
+		onchange
 	}: Props = $props();
 
 	const uid = $props.id();
@@ -55,7 +50,6 @@
 	const current = $derived(Math.min(Math.max(1, page), pages));
 
 	const text = $derived.by(() => {
-		if (summary !== undefined) return summary;
 		if (total === undefined) return '';
 		const start = total === 0 ? 0 : (current - 1) * pageSize + 1;
 		const end = Math.min(current * pageSize, total);
@@ -87,7 +81,7 @@
 		if (p < 1 || p > pages || p === current) return;
 		page = p;
 		onchange?.(p);
-		// The summary follows the new page once the props settle
+		// The text follows the new page once the props settle
 		queueMicrotask(() =>
 			announce(
 				text ||
@@ -102,7 +96,6 @@
 	function setSize(size: number | undefined) {
 		if (size === undefined || size === pageSize) return;
 		pageSize = size;
-		onpagesize?.(size);
 	}
 </script>
 

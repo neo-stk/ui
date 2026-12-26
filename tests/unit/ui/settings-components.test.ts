@@ -253,9 +253,13 @@ describe('keep count', () => {
 describe('choice segments', () => {
 	test('one click picks a choice; arrow keys move it; the group is named and the first radio has the id', async () => {
 		const onchange = vi.fn();
+		const name = document.body.appendChild(document.createElement('span'));
+		name.id = 'seg-name';
+		name.textContent = 'Allow sound';
+		onTestFinished(() => name.remove());
 		const { rerender } = render(ChoiceSegments, {
 			id: 'seg',
-			label: 'Allow sound',
+			labelledby: 'seg-name',
 			options: [
 				{ value: '', label: 'Not set' },
 				{ value: 'on', label: 'On' },

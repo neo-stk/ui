@@ -55,7 +55,6 @@
 		statusTone?: 'neutral' | 'ok' | 'error';
 		blocking?: boolean;
 		class?: string;
-		bodyClass?: string;
 		onclose?: () => void;
 		beforeclose?: () => boolean | Promise<boolean>;
 		header?: Snippet<[SheetParts]>;
@@ -75,7 +74,6 @@
 		statusTone = 'neutral',
 		blocking = false,
 		class: cls = '',
-		bodyClass = '',
 		onclose,
 		beforeclose,
 		header,
@@ -170,7 +168,7 @@
 			{#if body}
 				{@render body(parts)}
 			{:else}
-				<div class={['sheet-body', bodyClass]}>{@render children?.()}</div>
+				<div class="sheet-body">{@render children?.()}</div>
 			{/if}
 			{#if footer || status !== undefined}
 				<div class="sheet-footer">

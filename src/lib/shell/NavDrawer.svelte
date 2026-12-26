@@ -26,21 +26,10 @@
 		area: NavArea | null;
 		activeAreaId: string | null;
 		activeEntryId: string | null;
-		/** Where focus goes when the drawer closes (the menu button) */
-		opener?: HTMLElement | null;
 		foot?: Snippet;
 	}
 
-	let {
-		open = $bindable(false),
-		id,
-		areas,
-		area,
-		activeAreaId,
-		activeEntryId,
-		opener = null,
-		foot
-	}: Props = $props();
+	let { open = $bindable(false), id, areas, area, activeAreaId, activeEntryId, foot }: Props = $props();
 
 	let drawer = $state<HTMLElement | null>(null);
 	const siteName = $derived(host().serverName() || host().appName());
@@ -57,7 +46,7 @@
 		const el = drawer;
 		if (!open || !el) return;
 		return untrack(() => {
-			const back = opener ?? (document.activeElement as HTMLElement | null);
+			const back = document.activeElement as HTMLElement | null;
 			const closed = openLayer({
 				kind: 'sheet',
 				element: el,

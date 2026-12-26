@@ -271,11 +271,7 @@
 	}
 
 	const plotName = $derived(label + (summary ? '. ' + summary : ''));
-	const tableName = $derived(
-		label
-			? tf('chart.table_label', '{label} as a table', { label })
-			: tf('chart.show_table', 'Show the numbers')
-	);
+	const tableName = $derived(tf('chart.table_label', '{label} as a table', { label }));
 </script>
 
 <figure class="chart">

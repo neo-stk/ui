@@ -22,7 +22,7 @@
   Pass rows as $state.raw: the table never needs them deeply reactive.
 
   Scrolling: `height` gives the table its own scroll box (both directions,
-  the header sticks inside it). Without it the table follows `scroller` or
+  the header sticks inside it). Without it the table follows
   the nearest scrolling ancestor (or the window). The header sticks against
   that only with scrollX={false}, because a box that scrolls sideways is
   also the box a sticky header sticks to.
@@ -78,10 +78,6 @@
 		/** Above this many rows only the rows in view are rendered */
 		virtualThreshold?: number;
 		overscan?: number;
-		/** Row height in px for a virtual table; measured when not given */
-		rowHeight?: number;
-		/** The element that scrolls the table, when not the nearest scrolling ancestor */
-		scroller?: HTMLElement | null;
 		/** Max height of the table's own scroll box (a CSS length) */
 		height?: string;
 		/** The box scrolls sideways when the table is wider than it */
@@ -110,8 +106,6 @@
 		emptyActions,
 		virtualThreshold = 200,
 		overscan = 10,
-		rowHeight,
-		scroller = null,
 		height,
 		scrollX = true,
 		class: cls = ''
@@ -193,7 +187,7 @@
 	const virtual = $derived(sorted.length > virtualThreshold);
 	let measuredRowH = $state(0);
 	let cssRowH = $state(44);
-	const rowH = $derived(rowHeight ?? (measuredRowH || cssRowH));
+	const rowH = $derived(measuredRowH || cssRowH);
 	/** The rendered range; null until the first measurement */
 	let win = $state.raw<{ start: number; end: number } | null>(null);
 
@@ -223,7 +217,6 @@
 
 	function findScroller(): ScrollTarget {
 		if (height && box) return box;
-		if (scroller) return scroller;
 		for (
 			let el = box?.parentElement;
 			el && el !== document.body && el !== document.documentElement;
@@ -256,7 +249,7 @@
 
 	/** Average height of the rendered rows */
 	function measure() {
-		if (!virtual || !tbody || rowHeight) return;
+		if (!virtual || !tbody) return;
 		const rendered = tbody.querySelectorAll<HTMLElement>('tr[data-index]');
 		const first = rendered[0];
 		const last = rendered[rendered.length - 1];

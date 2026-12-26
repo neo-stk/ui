@@ -2,9 +2,7 @@
   Choose several existing records: one checkbox per
   record with its name and, when given, a sentence. A stored value that no
   record has any more stays in the list as "(no longer exists)" so saving
-  never drops it unseen; unticking it removes it. `unknownLabel` names such
-  a value when "no longer exists" is not true (a stored account name in a
-  list of roles: "demo (not a role)").
+  never drops it unseen; unticking it removes it.
 
     <RecordPicker id="ops" legend={t('...')} options={[{ value, label, hint }]} value={list} onchange={...} />
 
@@ -33,24 +31,11 @@
 		value: readonly string[];
 		onchange: (value: string[]) => void;
 		describedby?: string;
-		disabled?: boolean;
-		/** The words for a stored value that is no record; "{name} (no longer exists)" by default */
-		unknownLabel?: (value: string) => string;
 		/** Names only, in columns */
 		compact?: boolean;
 	}
 
-	let {
-		id,
-		legend,
-		options,
-		value,
-		onchange,
-		describedby,
-		disabled = false,
-		compact = false,
-		unknownLabel = (name: string) => tf('settings_ui.gone_record', '{name} (no longer exists)', { name })
-	}: Props = $props();
+	let { id, legend, options, value, onchange, describedby, compact = false }: Props = $props();
 
 	const known = $derived(new Set(options.map((o) => o.value)));
 	const all = $derived([
@@ -59,7 +44,7 @@
 			.filter((v) => !known.has(v))
 			.map((v) => ({
 				value: v,
-				label: unknownLabel(v),
+				label: tf('settings_ui.gone_record', '{name} (no longer exists)', { name: v }),
 				hint: undefined,
 				disabled: false
 			}))
@@ -81,7 +66,7 @@
 			label={o.label}
 			hint={compact ? undefined : o.hint}
 			checked={value.includes(o.value)}
-			disabled={disabled || (!!o.disabled && !value.includes(o.value))}
+			disabled={!!o.disabled && !value.includes(o.value)}
 			onchange={(e) => toggle(o.value, (e.currentTarget as HTMLInputElement).checked)}
 		/>
 	{/each}
