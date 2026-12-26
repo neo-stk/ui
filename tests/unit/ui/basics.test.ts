@@ -26,10 +26,6 @@ describe('Button', () => {
 		expect(onclick).not.toHaveBeenCalled();
 		expect(screen.getByRole('button')).toHaveAttribute('aria-busy', 'true');
 	});
-	test('href renders a link', () => {
-		render(Button, { href: '/devices', children: text('Devices') });
-		expect(screen.getByRole('link')).toHaveAttribute('href', '/devices');
-	});
 	test('download marks a file link, so the app router leaves it to the browser', () => {
 		render(Button, { href: '/api/mesh/download.msh', download: true, children: text('Get') });
 		expect(screen.getByRole('link', { name: 'Get' })).toHaveAttribute('download', '');

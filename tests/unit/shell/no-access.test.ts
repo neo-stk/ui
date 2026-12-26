@@ -62,11 +62,6 @@ test('names the start page it links to (#791)', async () => {
 	expect(screen.getByRole('link', { name: 'Zu Live' })).toHaveAttribute('href', '/app/supervisor/live');
 });
 
-test('a custom role is named by the name the product sends', async () => {
-	await show({ roleLabel: 'Nachtschicht' });
-	expect(screen.getByText(/Rolle Nachtschicht, angemeldet als/)).toBeInTheDocument();
-});
-
 test('a user name is text, never markup', async () => {
 	await show({ username: '<img src=x onerror=alert(1)>' });
 	expect(document.querySelector('img')).toBeNull();

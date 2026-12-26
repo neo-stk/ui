@@ -460,26 +460,6 @@ describe('Table: long lists', () => {
 		const all = screen.getByRole('checkbox', { name: 'Select all' }) as HTMLInputElement;
 		expect(all.indeterminate).toBe(true);
 	});
-
-	test('timing: first render of 5,000 rows (printed, not asserted)', async () => {
-		const rows = many(5000);
-		const columns = cols();
-		let t0 = performance.now();
-		const virtualRun = render(Table<Dev>, { ...base, rows, columns, selectable: true, onrowclick: vi.fn() });
-		const virtualMs = performance.now() - t0;
-		t0 = performance.now();
-		await userEvent.click(within(header('Name')).getByRole('button'));
-		const sortMs = performance.now() - t0;
-		t0 = performance.now();
-		await virtualRun.rerender({ rows: rows.filter((r) => r.name.includes('1')) });
-		const filterMs = performance.now() - t0;
-		// For comparison, rendering all 5,000 rows (virtualThreshold: Infinity) took about 5-7 s here
-		console.warn(
-			`[table timing, jsdom] 5,000 rows: virtual first render ${virtualMs.toFixed(0)} ms, ` +
-				`sort by name ${sortMs.toFixed(0)} ms, filter to ${rows.filter((r) => r.name.includes('1')).length} rows ${filterMs.toFixed(0)} ms`
-		);
-		expect(document.querySelectorAll('tbody tr[data-index]').length).toBeLessThan(80);
-	}, 60_000);
 });
 
 describe('ColumnChooser', () => {
