@@ -403,6 +403,14 @@ describe('money', () => {
 		expect(parseMoney('-3', 'EUR')).toBeNull();
 		expect(moneyInput(1250, 'EUR')).toBe('12.50');
 	});
+	test('amounts in the digits and the grouping the reader’s format writes', () => {
+		as('ar-EG');
+		expect(parseMoney(moneyInput(123450, 'EUR'), 'EUR')).toBe(123450);
+		as('en-IN');
+		expect(parseMoney('12,34,567.50', 'EUR')).toBe(123456750);
+		expect(parseMoney('1,234,567', 'EUR')).toBe(123456700);
+		expect(parseMoney('12,34,56', 'EUR')).toBeNull();
+	});
 });
 
 describe('country names', () => {
