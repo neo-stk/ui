@@ -670,13 +670,6 @@ const BIT_RATES: readonly Step[] = ['bit/s', 'kbit/s', 'Mbit/s', 'Gbit/s'].map((
 	fraction: i < 2 ? 0 : 1,
 	fixed: true
 }));
-const BYTE_RATES: readonly Step[] = ['B/s', 'kB/s', 'MB/s', 'GB/s'].map((unit, i) => ({
-	unit,
-	size: 1000 ** i,
-	fraction: i < 2 ? 0 : 1,
-	fixed: true
-}));
-
 /** Bytes in decimal units, no decimals for B and kB, one from MB up: "512 B", "742 kB", "1.5 GB" */
 export function formatBytes(bytes: unknown): string {
 	return scale(bytes, SIZES);
@@ -692,11 +685,6 @@ const MODEM_RATES: readonly Step[] = BIT_RATES.map((s, i) => ({ ...s, fraction: 
 /** A modem's rate, such as a fax line's, with one decimal from kbit/s up: "2.4 kbit/s", "14.4 kbit/s" */
 export function formatModemRate(bitsPerSecond: unknown): string {
 	return scale(bitsPerSecond, MODEM_RATES);
-}
-
-/** A file transfer rate in bytes per second: "742 kB/s", "1.5 MB/s" */
-export function formatByteRate(bytesPerSecond: unknown): string {
-	return scale(bytesPerSecond, BYTE_RATES);
 }
 
 /** A short time in milliseconds, as a latency or a round trip: "42 ms" */
