@@ -56,7 +56,7 @@ jobs:
         run: gitleaks detect --source . --no-git --redact --config .github/gitleaks.toml --exit-code 1
 
   web:
-    name: lint, types, unit tests, build
+    name: lint, types, unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -77,8 +77,6 @@ jobs:
         run: npm run check
       - name: Unit tests
         run: npm test
-      - name: Playground build
-        run: npm run build
 
   browser:
     name: playground in Chromium (axe, screenshots)
