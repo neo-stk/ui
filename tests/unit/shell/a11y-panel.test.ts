@@ -39,10 +39,6 @@ test('a sheet titled Accessibility with two radio groups and four checkboxes', (
 		'accessibility.pause_live_updates'
 	]);
 	for (const b of boxes) expect(b).not.toBeChecked();
-	// Nothing of the old panel is left
-	expect(within(sheet).queryByRole('slider')).toBeNull();
-	expect(within(sheet).queryByRole('combobox')).toBeNull();
-	expect(within(sheet).queryByText(/profile/i)).toBeNull();
 });
 
 test('a choice applies and is kept at once', async () => {

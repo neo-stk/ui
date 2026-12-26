@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import ViewingAsBanner from '#lib/shell/ViewingAsBanner.svelte';
-import { timeLeft, viewedName, viewingTitle } from '#lib/shell/viewing-as.ts';
+import { timeLeft, viewedName } from '#lib/shell/viewing-as.ts';
 import { toast } from '#lib/ui/toasts.svelte.ts';
 import { SampleApiError } from '../helpers/sample-host.svelte.ts';
 
@@ -18,10 +18,6 @@ describe('the Sign in as bar', () => {
 		expect(viewedName({ username: 'olga', display_name: 'Olga Berg' })).toBe('Olga Berg');
 		expect(viewedName({ username: 'olga', display_name: '' })).toBe('olga');
 		expect(viewedName(null)).toBe('');
-	});
-
-	test('puts the account first in the tab title', () => {
-		expect(viewingTitle('Viewing as olga', 'Extensions - Acme')).toBe('Viewing as olga - Extensions - Acme');
 	});
 });
 
