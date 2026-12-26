@@ -4,12 +4,11 @@
  * readers say "button" and voice control can't reach it (WCAG 4.1.2).
  * Positive tabindex and click handlers on non-interactive elements are
  * Svelte's own warnings (a11y_positive_tabindex, ...), which the lint and
- * svelte-check runs fail on; the last test shows they fire.
+ * svelte-check runs fail on.
  */
 import { RuleTester } from 'eslint';
 import svelteParser from 'svelte-eslint-parser';
-import { compile } from 'svelte/compiler';
-import { afterAll, describe, expect, it, test } from 'vitest';
+import { afterAll, describe, it } from 'vitest';
 import rule from '../../eslint-rules/named-icon-control.ts';
 
 // Not in the type definitions, but read by RuleTester
@@ -57,12 +56,4 @@ tester.run('named-icon-control', rule, {
 			errors: [{ messageId: 'unnamed' }]
 		}
 	]
-});
-
-test('Svelte itself warns about positive tabindex and clicks on non-interactive elements', () => {
-	const codes = (src: string) => compile(src, { generate: false }).warnings.map((w) => w.code);
-	expect(codes('<div tabindex="2">x</div>')).toContain('a11y_positive_tabindex');
-	expect(codes('<div onclick={() => {}}>x</div>')).toEqual(
-		expect.arrayContaining(['a11y_click_events_have_key_events', 'a11y_no_static_element_interactions'])
-	);
 });

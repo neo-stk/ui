@@ -5,17 +5,13 @@
  */
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { afterEach, expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { SAMPLE_USER, SampleFeed, sample } from '../helpers/sample-host.svelte.ts';
 
 // The shell's menus pull in much of the app on first import
 vi.setConfig({ testTimeout: 30_000 });
 
 vi.mock('$app/paths', () => ({ resolve: (p: string) => '/app' + (p || '/'), asset: (p: string) => '/' + p }));
-
-afterEach(() => {
-	vi.unstubAllGlobals();
-});
 
 const row = (id: string, title: string) => ({
 	id,

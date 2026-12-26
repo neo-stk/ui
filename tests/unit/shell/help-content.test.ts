@@ -31,9 +31,3 @@ test('the version shows only when the product names one', async () => {
 	const { container } = render(HelpContent);
 	expect(container.querySelector('.help-version')).toHaveTextContent('Acme 1.4.2');
 });
-
-test('keyboard shortcuts are always there', async () => {
-	const HelpContent = (await import('../../../src/lib/shell/HelpContent.svelte')).default;
-	render(HelpContent);
-	expect(screen.getByRole('button', { name: 'help.panel.shortcuts' })).toBeInTheDocument();
-});

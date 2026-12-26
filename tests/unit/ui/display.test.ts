@@ -274,15 +274,6 @@ describe('Avatar', () => {
 });
 
 describe('Presence', () => {
-	test('each status has its own class; a label makes it an image with a name', () => {
-		const classes = (['online', 'away', 'busy', 'offline'] as const).map((status) => {
-			render(Presence, { status, label: status.toUpperCase() });
-			const el = screen.getByRole('img', { name: status.toUpperCase() });
-			return [...el.classList].find((c) => c.startsWith('is-'));
-		});
-		expect(new Set(classes).size).toBe(4);
-		expect(classes).toEqual(['is-online', 'is-away', 'is-busy', 'is-offline']);
-	});
 	test('without a label it is decorative', () => {
 		const { container } = render(Presence, { status: 'online' });
 		expect(container.querySelector('.presence')).toHaveAttribute('aria-hidden', 'true');

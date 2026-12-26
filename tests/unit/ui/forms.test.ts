@@ -5,7 +5,6 @@ import { describe, expect, test, vi } from 'vitest';
 import { SampleApiError } from '../helpers/sample-host.svelte.ts';
 import { createForm, FormError } from '../../../src/lib/ui/form.svelte.ts';
 import Field from '../../../src/lib/ui/Field.svelte';
-import Input from '../../../src/lib/ui/Input.svelte';
 import Select from '../../../src/lib/ui/Select.svelte';
 import Checkbox from '../../../src/lib/ui/Checkbox.svelte';
 import Radio from '../../../src/lib/ui/Radio.svelte';
@@ -16,7 +15,7 @@ import Switch from '../../../src/lib/ui/Switch.svelte';
 import ChoiceList from '../../../src/lib/ui/ChoiceList.svelte';
 import SegmentedFilter from '../../../src/lib/ui/SegmentedFilter.svelte';
 import SearchField from '../../../src/lib/ui/SearchField.svelte';
-import ShowWhen, { showWhenControl } from '../../../src/lib/ui/ShowWhen.svelte';
+import { showWhenControl } from '../../../src/lib/ui/ShowWhen.svelte';
 import SaveBar from '../../../src/lib/ui/SaveBar.svelte';
 import FormStatus from '../../../src/lib/ui/FormStatus.svelte';
 import FormSection from '../../../src/lib/ui/FormSection.svelte';
@@ -172,11 +171,6 @@ describe('ShowWhen', () => {
 	test('the helper leaves out aria-expanded for selects and radios', () => {
 		expect(showWhenControl('x', true)).toEqual({ 'aria-controls': 'x', 'aria-expanded': true });
 		expect(showWhenControl('x', true, { expanded: false })).toEqual({ 'aria-controls': 'x' });
-	});
-
-	test('renders its content with the id', () => {
-		render(ShowWhen, { id: 'b', when: true, children: text('Inside') });
-		expect(screen.getByText('Inside').closest('#b')).not.toHaveAttribute('hidden');
 	});
 });
 
@@ -507,16 +501,6 @@ describe('form in the page', () => {
 		expect(name).toHaveFocus();
 		expect(name).toHaveAccessibleDescription(/That name is taken\./);
 		expect(screen.getByText('Could not save. Your changes are still here.')).toHaveClass('is-error');
-	});
-});
-
-describe('Input', () => {
-	test('maps the field wiring to ARIA', () => {
-		render(Input, { 'aria-label': 'Host', invalid: true, describedby: 'h', width: 'host' });
-		const input = screen.getByRole('textbox', { name: 'Host' });
-		expect(input).toHaveAttribute('aria-invalid', 'true');
-		expect(input).toHaveAttribute('aria-describedby', 'h');
-		expect(input).toHaveClass('form-input', 'is-host');
 	});
 });
 

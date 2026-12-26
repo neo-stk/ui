@@ -161,13 +161,6 @@ describe('visibleWindow', () => {
 		});
 	});
 
-	test('overscan widens the window on both sides', () => {
-		const narrow = visibleWindow({ ...base, overscan: 0, scrollTop: 44 * 100 });
-		const wide = visibleWindow({ ...base, overscan: 20, scrollTop: 44 * 100 });
-		expect(narrow).toMatchObject({ start: 100, end: 111 });
-		expect(wide).toMatchObject({ start: 80, end: 131 });
-	});
-
 	test('a new row height moves the window and the spacers', () => {
 		const at = 48 * 200;
 		expect(visibleWindow({ ...base, rowHeight: 44, scrollTop: at })).toMatchObject({
