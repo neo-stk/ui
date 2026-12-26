@@ -7,7 +7,7 @@
  *   node scripts/update-material-symbols.ts
  *
  * The icon names come from scripts/icon-names.ts, which scans the kit's
- * library and the playground (and EXTRA_ICONS). Its header says which ways
+ * library and the playground. Its header says which ways
  * of writing a name it reads. Names Material Symbols doesn't have are
  * reported and left out. The font is built by
  * scripts/build-material-symbols.py from the pinned source (the commit and
