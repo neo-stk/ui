@@ -19,10 +19,10 @@ import { BRAND_TOKENS } from '../../../src/lib/kit/brand.ts';
 const lib = path.resolve(__dirname, '../../../src/lib');
 
 function files(dir = lib): string[] {
-	return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-		const full = path.join(dir, e.name);
-		return e.isDirectory() ? files(full) : [full];
-	});
+	return fs
+		.readdirSync(dir, { recursive: true, withFileTypes: true })
+		.filter((e) => !e.isDirectory())
+		.map((e) => path.join(e.parentPath, e.name));
 }
 
 const rel = (f: string) => path.relative(lib, f).split(path.sep).join('/');

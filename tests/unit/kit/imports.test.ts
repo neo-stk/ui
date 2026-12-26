@@ -18,10 +18,10 @@ const lib = path.resolve(__dirname, '../../../src/lib');
 const script = path.resolve(__dirname, '../../../scripts/imports.mjs');
 
 function files(dir: string): string[] {
-	return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-		const full = path.join(dir, e.name);
-		return e.isDirectory() ? files(full) : [full];
-	});
+	return fs
+		.readdirSync(dir, { recursive: true, withFileTypes: true })
+		.filter((e) => !e.isDirectory())
+		.map((e) => path.join(e.parentPath, e.name));
 }
 
 describe('the kit lines', () => {
