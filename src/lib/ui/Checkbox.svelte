@@ -76,14 +76,6 @@
 </label>
 
 <style>
-	input {
-		flex-shrink: 0;
-		width: var(--check-size);
-		height: var(--check-size);
-		margin: 0;
-		accent-color: var(--accent);
-		cursor: pointer;
-	}
 	/* A switch (Switch.svelte): a round track with a knob at its start, filled
 	   with the knob at the end when on. base.css leaves it out of its
 	   disabled checkboxes. */
