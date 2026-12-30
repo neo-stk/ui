@@ -13,6 +13,7 @@ export const SECTIONS = [
 	{ id: 'kit-dd', title: 'Data display' },
 	{ id: 'kit-sheets', title: 'Sheets and dialogs' },
 	{ id: 'x-fields', title: 'More fields' },
+	{ id: 'x-combobox', title: 'Search in a long list' },
 	{ id: 'x-forms', title: 'Save bar, status, danger zone' },
 	{ id: 'x-feedback', title: 'Toasts, notices, states' },
 	{ id: 'x-disclosure', title: 'Disclosure' },

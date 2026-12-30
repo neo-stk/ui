@@ -43,6 +43,26 @@ for (const theme of THEMES) {
 	}
 }
 
+for (const theme of THEMES) {
+	test(`a search in a long list: opens, loads on, finds and picks, ${theme}`, async ({ page }) => {
+		await page.goto(`/components/x-combobox${theme === 'dark' ? '?theme=dark' : ''}`);
+		await settle(page);
+		const field = page.getByRole('combobox', { name: 'Goes to' });
+		await field.click();
+		await expect(page.getByRole('option')).toHaveCount(20);
+		await expect(page).toHaveScreenshot(`combobox-open-${theme}.png`);
+		await noAxeViolations(page);
+		await page.getByRole('listbox').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+		await expect(page.getByRole('option')).toHaveCount(40);
+		await field.fill('queue');
+		await expect(page.getByRole('option')).toHaveCount(4);
+		await field.press('ArrowDown');
+		await field.press('Enter');
+		await expect(field).toHaveValue('Queue 2');
+		await expect(page.getByRole('listbox')).toHaveCount(0);
+	});
+}
+
 const FRAMES = [
 	{ brand: 'neopbx', path: '/admin/people', title: 'People' },
 	{ brand: 'neodesk', path: '/support/devices', title: 'Devices' }

@@ -17,6 +17,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import Chart from '#lib/ui/Chart.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
+	import Combobox, { type ComboboxOption, type ComboboxPage } from '#lib/ui/Combobox.svelte';
 	import ChoiceList from '#lib/ui/ChoiceList.svelte';
 	import CodeBlock from '#lib/ui/CodeBlock.svelte';
 	import ColorField from '#lib/ui/ColorField.svelte';
@@ -147,6 +148,11 @@
 		lInvalid: 'Invalid',
 		eInvalid: 'Use a port from 1 to 65535.',
 		lSelect: 'Select',
+		combobox: 'Search in a long list',
+		cDestination: 'Goes to',
+		cDestinationHint: 'Type a name or a number.',
+		cMissing: 'Choose where the calls go.',
+		cPick: 'Choose one',
 		lSearch: 'Search field',
 		searchDevices: 'Search by number, name or group',
 		lSmallSelect: 'Small select',
@@ -635,6 +641,27 @@
 		{ id: 'seen', label: S.lastSeen, cell: devSeen },
 		{ id: 'actions', label: S.actions, labelHidden: true, cell: devActions, align: 'actions' }
 	];
+
+	/* A list the server would search, in pages of 20 */
+	let destination = $state('d3');
+	const NAMES = [
+		'Clara Fernhill',
+		'Jonas Weber',
+		'Lea Brandt',
+		'Mira Novak',
+		'Ben Schulz',
+		'Ada Kim',
+		'Tobias Lang'
+	];
+	const DESTINATIONS: ComboboxOption[] = Array.from({ length: 64 }, (_, i) =>
+		i < 60
+			? { value: `d${i}`, label: NAMES[i % NAMES.length] ?? '', sub: String(200 + i), group: 'Extensions' }
+			: { value: `d${i}`, label: `Queue ${i - 59}`, sub: String(640 + i), group: 'Queues' }
+	);
+	function searchDestinations(q: string, offset: number): Promise<ComboboxPage> {
+		const fit = DESTINATIONS.filter((o) => `${o.label} ${o.sub}`.toLowerCase().includes(q.toLowerCase()));
+		return Promise.resolve({ items: fit.slice(offset, offset + 20), total: fit.length });
+	}
 </script>
 
 {#snippet devCell(r: DevRow)}<span class="mono">{r.id}</span><span class="cell-sub">{r.name}</span>{/snippet}
@@ -1216,6 +1243,34 @@
 				</Field>
 				<Field label={S.logo} hint={S.logoHint}>
 					{#snippet children(f)}<FilePicker {...f} accept="image/png,image/svg+xml" />{/snippet}
+				</Field>
+			</div>
+		</section>
+	{/if}
+
+	{#if show('x-combobox')}
+		<section class="kit-section" id="x-combobox">
+			{#if !only}<h2>{S.combobox}</h2>{/if}
+			<div class="kit-fields">
+				<Field label={S.cDestination} hint={S.cDestinationHint}>
+					{#snippet children(f)}<Combobox
+							{...f}
+							bind:value={destination}
+							selected={DESTINATIONS[3] ?? null}
+							load={searchDestinations}
+						/>{/snippet}
+				</Field>
+				<Field label={S.lDisabled}>
+					{#snippet children(f)}<Combobox
+							{...f}
+							value="d3"
+							selected={DESTINATIONS[3] ?? null}
+							load={searchDestinations}
+							disabled
+						/>{/snippet}
+				</Field>
+				<Field label={S.lInvalid} error={S.cMissing} width="medium">
+					{#snippet children(f)}<Combobox {...f} placeholder={S.cPick} load={searchDestinations} />{/snippet}
 				</Field>
 			</div>
 		</section>
