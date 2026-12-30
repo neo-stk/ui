@@ -48,7 +48,8 @@ export interface FormOptions<T extends object> {
 	validate?: (values: T) => FieldErrors<T> | null | undefined;
 	/**
 	 * Saves the values. Return the values as saved (when the server changes
-	 * them) or nothing. Throw a FormError, or an error setupKit's readError reads, to refuse.
+	 * them) or nothing. Throw a FormError, or an error setupKit's readError reads, to refuse,
+	 * and a Cancelled when the person called it off: a return would say that it was saved.
 	 */
 	submit: (values: T) => Promise<T | undefined> | Promise<void> | T | undefined;
 	/** Status text after a save (default "Saved") */
@@ -65,6 +66,18 @@ export class FormError extends Error {
 		super(message);
 		this.name = 'FormError';
 		this.field = field ?? null;
+	}
+}
+
+/**
+ * Thrown from submit when the person called the save off, such as by closing
+ * a question for their password: the form stays as it was, with its changes,
+ * and says nothing. A product's own error for that extends this one.
+ */
+export class Cancelled extends Error {
+	constructor(message = 'cancelled') {
+		super(message);
+		this.name = 'Cancelled';
 	}
 }
 
@@ -165,6 +178,10 @@ export class Form<T extends object> {
 			this.status = { state: 'saved', message: this.#savedMessage ?? tf('ui_form.saved', 'Saved') };
 			return true;
 		} catch (err) {
+			if (err instanceof Cancelled) {
+				this.status = { state: 'idle', message: '' };
+				return false;
+			}
 			const failed = tf('ui_form.save_failed', 'Could not save. Your changes are still here.');
 			const field = fieldOf(err);
 			const plain = err instanceof FormError ? err.message : (host().readError(err)?.message ?? '');
