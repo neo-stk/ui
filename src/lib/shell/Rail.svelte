@@ -98,7 +98,7 @@
 		width: var(--rail-w);
 		height: calc(100vh - var(--viewing-banner-h, 0px));
 		height: calc(100dvh - var(--viewing-banner-h, 0px));
-		padding: 0 6px 14px;
+		padding: 0 4px 14px;
 		border-inline-end: 1px solid var(--rail-line);
 		background: var(--rail-bg);
 	}
@@ -140,7 +140,8 @@
 		gap: 4px;
 		width: 100%;
 		min-height: 54px;
-		padding: 6px 2px;
+		/* The longest area names of the consoles ("Einstellungen", "Налаштування") take the whole width */
+		padding: 6px 0;
 		border-radius: var(--shell-radius);
 		color: var(--rail-ink);
 		font-size: 11px;
@@ -153,7 +154,9 @@
 			color var(--ui-motion-fill);
 	}
 	.rail-label {
-		max-width: 100%;
+		/* Into the rail's own edge, for the few names that need it */
+		max-width: calc(100% + 6px);
+		margin-inline: -3px;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
