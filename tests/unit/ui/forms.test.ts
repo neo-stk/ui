@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createRawSnippet, flushSync } from 'svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { SampleApiError } from '../helpers/sample-host.svelte.ts';
-import { createForm, FormError } from '../../../src/lib/ui/form.svelte.ts';
+import { Cancelled, createForm, FormError } from '../../../src/lib/ui/form.svelte.ts';
 import Field from '../../../src/lib/ui/Field.svelte';
 import Select from '../../../src/lib/ui/Select.svelte';
 import Checkbox from '../../../src/lib/ui/Checkbox.svelte';
@@ -287,6 +287,20 @@ describe('SaveBar', () => {
 		});
 		expect(screen.getByRole('button', { name: 'Save' })).toHaveClass('btn-primary');
 		expect(screen.getByText('The server is offline.')).toHaveClass('save-status', 'is-error');
+	});
+
+	test('a save that was called off leaves the form changed and says nothing', async () => {
+		class QuestionClosed extends Cancelled {}
+		let save: () => Promise<void> = () => Promise.reject(new QuestionClosed());
+		const form = createForm({ initial: { name: 'Before' }, submit: () => save() });
+		form.values.name = 'After';
+		expect(await form.submit()).toBe(false);
+		expect(form.dirty).toBe(true);
+		expect(form.values.name).toBe('After');
+		expect(form.status).toEqual({ state: 'idle', message: '' });
+		save = () => Promise.resolve();
+		expect(await form.submit()).toBe(true);
+		expect(form.dirty).toBe(false);
 	});
 
 	test('editing a form makes its save primary; saving makes it plain again', async () => {
