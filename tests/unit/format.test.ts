@@ -450,6 +450,7 @@ describe('words of the console', () => {
 		setStrings('de', 'ltr', STRINGS);
 		as('en-US');
 		expect(formatWords(['Niederlande', 'Schweiz'])).toBe('Niederlande und Schweiz');
+		expect(formatWords(['Niederlande', 'Schweiz'], { type: 'or' })).toBe('Niederlande oder Schweiz');
 	});
 
 	test('a weekday among words is named in the console language, in a date in the Formats locale (#559)', () => {
