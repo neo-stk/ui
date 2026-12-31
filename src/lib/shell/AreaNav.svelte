@@ -151,10 +151,13 @@
 			background-color var(--ui-motion-fill),
 			color var(--ui-motion-fill);
 	}
+	/* A long name goes on in a second line */
 	.nav-entry-label {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		min-width: 0;
+		padding-block: 6px;
+		line-height: 1.3;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
 	}
 	.nav-entry[data-badge]::after {
 		content: attr(data-badge);

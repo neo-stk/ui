@@ -81,7 +81,8 @@
 	>
 		<RailIcon name="search" size={18} />
 		<span class="search-label">{tf('search.placeholder', t('search.title'))}</span>
-		<span class="search-keys" aria-hidden="true">
+		<!-- Keys keep their order in right-to-left languages -->
+		<span class="search-keys" dir="ltr" aria-hidden="true">
 			{#each kbdParts as part (part)}
 				<kbd>{part}</kbd>
 			{/each}

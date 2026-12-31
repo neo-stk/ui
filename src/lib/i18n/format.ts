@@ -952,13 +952,13 @@ function wordsLocale(): string {
 }
 
 /**
- * Words of the console as "A, B and C". The "and" is of the console
+ * Words of the console as "A, B and C", or "A, B or C" with type 'or'. The "and" is of the console
  * language; the Formats locale picks the variant (en-GB or en-US) only when
  * it speaks that language, so an English console with German formats does
  * not say "A, B und C".
  */
-export function formatWords(items: readonly string[]): string {
-	return listFormat(wordsLocale(), 'conjunction').format(items);
+export function formatWords(items: readonly string[], options: { type?: 'and' | 'or' } = {}): string {
+	return listFormat(wordsLocale(), options.type === 'or' ? 'disjunction' : 'conjunction').format(items);
 }
 
 const nameFormats = new Map<string, Intl.DisplayNames | null>();
