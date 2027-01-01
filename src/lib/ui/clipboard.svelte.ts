@@ -15,6 +15,7 @@ export async function copyText(text: string): Promise<boolean> {
 		await navigator.clipboard.writeText(text);
 		return true;
 	} catch {
+		const before = document.activeElement;
 		const area = document.createElement('textarea');
 		area.value = text;
 		area.setAttribute('readonly', '');
@@ -28,6 +29,8 @@ export async function copyText(text: string): Promise<boolean> {
 			return false;
 		} finally {
 			area.remove();
+			// The textarea took the keyboard: back to the button it came from
+			if (before instanceof HTMLElement) before.focus({ preventScroll: true });
 		}
 	}
 }

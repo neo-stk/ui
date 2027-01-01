@@ -304,6 +304,29 @@ describe('User', () => {
 });
 
 describe('ValueCopy', () => {
+	test('without the clipboard API (no HTTPS) the keyboard stays on the button (#41)', async () => {
+		vi.stubGlobal('navigator', { clipboard: undefined });
+		const copied: string[] = [];
+		document.execCommand = () => {
+			const area = document.querySelector('textarea')!;
+			area.focus(); // jsdom's select() doesn't, a browser's does
+			copied.push(area.value);
+			return true;
+		};
+		try {
+			render(ValueCopy, { value: 'abc', label: 'Device ID' });
+			const btn = screen.getByRole('button', { name: 'Copy Device ID' });
+			btn.focus();
+			await fireEvent.click(btn);
+			await vi.waitFor(() => expect(toast.success).toHaveBeenCalled());
+			expect(copied).toEqual(['abc']);
+			expect(document.activeElement).toBe(btn);
+		} finally {
+			vi.unstubAllGlobals();
+			Reflect.deleteProperty(document, 'execCommand');
+		}
+	});
+
 	test('copies the full value, shows a tick for 1.5 s and a toast', async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
