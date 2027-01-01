@@ -441,6 +441,10 @@ describe('words of the console', () => {
 	test("take the 'and' from the console language and the variant from the Formats locale", () => {
 		as('de-DE');
 		expect(formatWords(['Netherlands', 'Switzerland', 'Austria'])).toBe(
+			'Netherlands, Switzerland and Austria'
+		);
+		as('en-US');
+		expect(formatWords(['Netherlands', 'Switzerland', 'Austria'])).toBe(
 			'Netherlands, Switzerland, and Austria'
 		);
 		as('en-GB');

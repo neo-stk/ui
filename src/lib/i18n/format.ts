@@ -122,8 +122,8 @@ export function formatLocale(): string {
 }
 
 /**
- * Locale for natural-language words (relative times, duration units): uses
- * the Formats locale when its language matches the console language, else
+ * Locale for natural-language words (relative times, duration units, lists,
+ * weekdays): uses the Formats locale when its language matches the console language, else
  * the console language's default region so an English UI with German Formats
  * writes "2 hours ago" and "32 secs", never "vor 2 Stunden".
  */
@@ -394,7 +394,7 @@ export function formatAxisDay(value: unknown, o: { long?: boolean } = {}): strin
 export function formatWeekday(index: number, o: { short?: boolean; words?: boolean } = {}): string {
 	// 7 January 2024 was a Sunday
 	const at = new Date(Date.UTC(2024, 0, 7 + (((index % 7) + 7) % 7), 12));
-	const locale = o.words ? wordsLocale() : formatLocale();
+	const locale = o.words ? textLocale() : formatLocale();
 	return dateFormat(locale, { weekday: o.short ? 'short' : 'long', timeZone: 'UTC' }).format(at);
 }
 
@@ -944,13 +944,6 @@ export function formatList(items: readonly string[], options: { type?: 'and' | '
 	return listFormat(formatLocale(), options.type === 'or' ? 'disjunction' : 'conjunction').format(items);
 }
 
-/** The locale of words of the console: its language, in the Formats locale's variant when that speaks it */
-function wordsLocale(): string {
-	const formats = formatLocale();
-	const lang = i18n.lang || 'en';
-	return formats.split('-')[0] === lang.split('-')[0] ? formats : lang;
-}
-
 /**
  * Words of the console as "A, B and C", or "A, B or C" with type 'or'. The "and" is of the console
  * language; the Formats locale picks the variant (en-GB or en-US) only when
@@ -958,7 +951,7 @@ function wordsLocale(): string {
  * not say "A, B und C".
  */
 export function formatWords(items: readonly string[], options: { type?: 'and' | 'or' } = {}): string {
-	return listFormat(wordsLocale(), options.type === 'or' ? 'disjunction' : 'conjunction').format(items);
+	return listFormat(textLocale(), options.type === 'or' ? 'disjunction' : 'conjunction').format(items);
 }
 
 const nameFormats = new Map<string, Intl.DisplayNames | null>();
