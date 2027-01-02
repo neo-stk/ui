@@ -337,11 +337,16 @@
 	.main-content :global(h1[tabindex='-1']:focus) {
 		outline: none;
 	}
-	/* A page that takes the whole window: exactly the window high, no padding */
+	/*
+	 * A page that takes the whole window: with the banner above it exactly the
+	 * window high, no padding. clip, not hidden: a scroll container would hold
+	 * the sticky top bar the banner's height too low.
+	 */
 	.shell.is-focus {
 		height: calc(100vh - var(--viewing-banner-h, 0px));
 		height: calc(100dvh - var(--viewing-banner-h, 0px));
-		overflow: hidden;
+		min-height: 0;
+		overflow: clip;
 	}
 	.main-content.is-focus {
 		--flush-start-gutter: 0px;
