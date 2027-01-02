@@ -77,7 +77,7 @@ export function setupPlayground(): void {
 				icon: 'menu_book',
 				label: 'Documentation'
 			},
-			{ href: 'https://github.com/neodeskapp/ui', icon: 'code', label: 'Source code' }
+			{ href: 'https://github.com/neo-stk/ui', icon: 'code', label: 'Source code' }
 		],
 		nav: () => NAV[play.brand],
 		areaOrder: ['admin', 'supervisor', 'phone', 'support', 'manage', 'settings'],
