@@ -6,7 +6,7 @@ top bar, the phone layout with its bottom rail and entry sheet, account menu, la
 accessibility panel, search, notifications, idle warning, the "viewing as" bar and the no-access
 page).
 
-It started as NeoPBX's console code at neodeskapp/neopbx commit
+It started as NeoPBX's console code at neo-stk/neopbx commit
 `4e518e10a40b01b6f0b03224931ae53c2b206a87` (10 December 2026), which NeoPBX had copied from NeoDesk
 five days before. Licensed under AGPL-3.0.
 
